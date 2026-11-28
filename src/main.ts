@@ -399,7 +399,7 @@ function exhibit5(): string {
         <ul>
           <li><strong>Malicious</strong> parties need cut-and-choose or authenticated garbling — real overhead.</li>
           <li>A garbled circuit is <strong>single-use</strong>: reusing labels breaks privacy.</li>
-          <li>&gt;2 parties → GMW / BGW / SPDZ territory.</li>
+          <li>This exhibit uses two-party Yao garbling. Multiparty protocols include BMR garbling and secret-sharing protocols such as BGW and SPDZ.</li>
         </ul>
       </div>
     </div>

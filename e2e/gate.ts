@@ -44,7 +44,7 @@ export const NARROW = { width: 380, height: 800 };
  * Soft-gate collection mode.
  *
  * With `A11Y_COLLECT=1` an assertion records its failure and returns instead of
- * throwing, so one run reports EVERY defect across all four configurations
+ * throwing, so one run reports each defect across both tested viewport widths
  * rather than stopping at the first. `reportCollected()` then fails the test —
  * a collecting run can never be mistaken for a passing gate.
  */
@@ -153,8 +153,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
     await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
     'reduced-motion emulation must actually be in effect'
   ).toBe(true);
-  // index.html's anti-flash script stamps `data-theme` unconditionally, falling
-  // back to 'dark', so the attribute is present in both themes.
+  // The page sets the published theme to dark before its first paint.
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
   await expect(page.locator('h1.cl-hero-title')).toHaveText('Garbled Gate');

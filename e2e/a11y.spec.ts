@@ -5,8 +5,8 @@ import { boot, driveAllStates, expectBaselineNotStale, NARROW, reportCollected }
  * WCAG A/AA gate.
  *
  * Deploys are already gated on the Yao/OT known-answer tests; this gates them
- * on accessibility the same way — but honestly. Four configurations, {dark,
- * light} x {1280, 380}, each driven through all six exhibits and scanned after
+ * on accessibility at two widths in the published dark theme, 1280 and
+ * 380 pixels. Each viewport is driven through all six exhibits and scanned after
  * every step, rather than driven once and scanned once at the end.
  *
  * Reduced motion is EMULATED before the navigation, never injected and never
