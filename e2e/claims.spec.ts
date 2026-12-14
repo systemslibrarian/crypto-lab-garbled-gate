@@ -311,7 +311,7 @@ test('Exhibit 3: exactly one OT box opens; the other says why it stays sealed', 
     expect(Number.parseInt(recovered![1], 10)).toBe(choice);
     await expect(openBox).toContainText(recovered![2]);
     expect(steps).toContain(`folds in his choice ${choice}`);
-    expect(steps).toContain('Alice never learns');
+    expect(steps).toContain("displayed honest transcript does not identify");
   }
 });
 

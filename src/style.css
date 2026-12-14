@@ -1017,6 +1017,29 @@ output {
   display: none;
 }
 
+/* ── Challenge and primary-source reading ──────────────────────────────── */
+.challenge-callout {
+  margin: 0.8rem 0 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.challenge-callout a {
+  display: block;
+  padding: 0.85rem 1rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+.challenge-section .section-body {
+  padding: 0;
+}
+.reading-shell {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 1.2rem auto;
+}
+
 /* ── Mobile tweaks for new components ──────────────────────────────────── */
 @media (max-width: 760px) {
   .and-grid {

@@ -715,7 +715,7 @@ export async function runMillionaireProtocol3Bit(aliceValue: number, bobValue: n
     'Alice garbles: random 128-bit labels per wire; AND/OR rows encrypted with AES-128-GCM; XOR gates are free.',
     'Alice sends the garbled tables — encrypted rows only, no labels for the gates themselves.',
     `Alice sends her own input labels directly for bits ${a2}${a1}${a0} (their values stay hidden inside the labels).`,
-    `Bob obtains his input labels via ${otTraces.length} oblivious transfers for bits ${b2}${b1}${b0} — Alice never learns which.`,
+    `Bob obtains his input labels via ${otTraces.length} honest OT traces for bits ${b2}${b1}${b0}; the displayed sender transcripts do not identify which labels he derived.`,
     'Bob evaluates gate by gate, decrypting exactly one row per AND/OR via point-and-permute.',
     'Alice reveals the output mapping for gt and eq only — so both learn the verdict and nothing else.',
   ];

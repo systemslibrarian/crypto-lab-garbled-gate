@@ -157,7 +157,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
   await expect(page.locator('h1.cl-hero-title')).toHaveText('Garbled Gate');
-  await expect(page.locator('section.section')).toHaveCount(7);
+  await expect(page.locator('section.section')).toHaveCount(8);
 
   // Shipped defaults, asserted rather than assumed.
   await expect(page.locator('#alice-wealth')).toHaveValue('40');

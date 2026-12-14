@@ -15,6 +15,8 @@ import {
   type MillionaireProtocolResult,
   type ReuseAttackResult,
 } from './yao';
+import { readingSectionMarkup } from './reading';
+import { mountGarbledGateChallenge } from './student-challenge';
 
 // ── State ────────────────────────────────────────────────────────────────
 
@@ -187,13 +189,16 @@ function render(): void {
           <div class="cl-hero-main">
             <h1 class="cl-hero-title">Garbled Gate</h1>
             <p class="cl-hero-sub">Yao's Garbled Circuits · secure two-party computation</p>
-            <p class="cl-hero-desc">Watch one AND gate get garbled, one padlock row unlock via oblivious transfer, and a whole comparator decide who's richer — without either party revealing a bit.</p>
+            <p class="cl-hero-desc">Trace one teaching composition from garbled AND gate to input-transfer transcript to comparator output, then test exactly how reused labels leak a hidden bit.</p>
           </div>
           <aside class="cl-hero-why" aria-label="Why it matters">
             <span class="cl-hero-why-label">WHY IT MATTERS</span>
-            <p class="cl-hero-why-text">Garbled circuits let mutually distrustful parties compute on private data — auctions, medical stats, key management — with no trusted referee. The evaluator learns only the answer, never the other side's inputs.</p>
+            <p class="cl-hero-why-text">Formally analyzed garbled-circuit protocols can let mutually distrustful parties compute on private inputs without a trusted referee. This lab makes the mechanism and one misuse visible; its custom composition is not a production-secure instantiation.</p>
           </aside>
         </header>
+        <aside class="challenge-callout" aria-label="Challenge entry">
+          <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+        </aside>
         ${navStrip()}
         ${exhibit1()}
         ${exhibit2()}
@@ -202,12 +207,21 @@ function render(): void {
         ${exhibit5()}
         ${exhibit6()}
         ${notesAndRefs()}
+        <section class="section challenge-section" aria-label="Challenge">
+          <div class="section-body"><div id="challenge"></div></div>
+        </section>
       </div>
     </main>`;
 
   wireEvents();
   renderAndStage();
   renderCircuitStage();
+  mountGarbledGateChallenge(q('#challenge'));
+  const reading = maybe('#lecture-reading');
+  if (reading) reading.innerHTML = readingSectionMarkup();
+  if (window.location.hash === '#challenge') {
+    window.requestAnimationFrame(() => q('#challenge').scrollIntoView());
+  }
 }
 
 function navStrip(): string {
@@ -321,7 +335,7 @@ function exhibit3(): string {
     'ex3',
     'Exhibit 3 — Oblivious Transfer for Bob\'s inputs',
     `
-    <p>Bob needs the label for <em>his</em> bit on each input wire — but Alice must not learn which one he took, and Bob must not see the other. 1-of-2 <strong>Oblivious Transfer</strong> delivers exactly that, here via Chou–Orlandi (LATINCRYPT 2015) in the ed25519 group. Same machinery as <a href="https://systemslibrarian.github.io/crypto-lab-ot-gate/" target="_blank" rel="noopener">OT Gate</a>.</p>
+    <p>Bob needs the label for <em>his</em> bit on each input wire — but Alice should not learn which one he took, and Bob should not see the other. This honest execution follows the Chou–Orlandi Diffie–Hellman message flow in the ed25519 group. The implementation notes below explain why this raw-group teaching instantiation is not a production OT and why the corrected paper withdrew its original UC-security claim. See also <a href="https://systemslibrarian.github.io/crypto-lab-ot-gate/" target="_blank" rel="noopener">OT Gate</a>.</p>
     <div class="row">
       <div style="flex:1; min-width:200px;">
         <label for="ot-choice">Bob's choice bit</label>
@@ -333,14 +347,14 @@ function exhibit3(): string {
       <div class="ot-box" id="box0"><div class="ot-box-top">Wire-label for bit&nbsp;0</div><div class="ot-box-body lock">🔒 locked</div></div>
       <div class="ot-box" id="box1"><div class="ot-box-top">Wire-label for bit&nbsp;1</div><div class="ot-box-body lock">🔒 locked</div></div>
     </div>
-    <div id="ot-steps" class="status" aria-live="polite">Pick a choice bit and run. Exactly one box opens; Alice can't tell which.</div>
+    <div id="ot-steps" class="status" aria-live="polite">Pick a choice bit and run the honest trace. Exactly one box opens; the displayed sender view does not identify which.</div>
     <div class="callout">
       <strong>One OT per Bob input bit.</strong> A 3-bit value needs 3 OTs; OT count grows linearly with Bob's input length, independent of circuit size. (Real systems amortise this with OT extension.)
     </div>
-    ${quiz('o1', 'After the OT, what does Alice know about Bob\'s choice bit?', [
+    ${quiz('o1', 'In this honest trace, what does Alice’s displayed transcript reveal about Bob\'s choice bit?', [
       { label: 'She learns it exactly', correct: false, explain: 'No — Bob\'s message B looks the same to Alice for choice 0 or 1. That hiding is the point of OT.' },
-      { label: 'Nothing', correct: true, explain: 'Correct. Alice sends both ciphertexts; Bob can only derive the key for the one he chose, and Alice can\'t tell which.' },
-      { label: 'A 50/50 guess that improves over time', correct: false, explain: 'Each OT is independently hiding; repetition doesn\'t leak the choice.' },
+      { label: 'Nothing', correct: true, explain: 'Correct for the honest trace shown. Alice sends both ciphertexts and the displayed transcript does not identify which key Bob derived.' },
+      { label: 'A 50/50 guess that improves over time', correct: false, explain: 'Nothing in this displayed honest transcript makes repeated guesses improve. This is not a claim that the raw-group demo resists malicious inputs.' },
     ])}`,
   );
 }
@@ -350,7 +364,7 @@ function exhibit4(): string {
     'ex4',
     'Exhibit 4 — The full protocol, gate by gate',
     `
-    <p>Now the real thing: a public 3-bit comparator wired from XOR / AND / OR gates. Set both values, run the setup, then <strong>step through evaluation</strong> and watch labels propagate. Toggle <strong>God view</strong> to see the secret bit on every wire — the view Bob never has.</p>
+    <p>Now the full teaching circuit: a public 3-bit comparator wired from XOR / AND / OR gates. Set both values, run the setup, then <strong>step through evaluation</strong> and watch labels propagate. Toggle <strong>God view</strong> to see the secret bit on every wire — a view an evaluator in the intended protocol would not receive.</p>
     <div class="row">
       <div style="flex:1; min-width:180px;">
         <label for="full-alice">Alice (1–7): <output id="full-alice-val" for="full-alice">5</output></label>
@@ -375,7 +389,7 @@ function exhibit4(): string {
     <div id="proto-meter" class="meter-grid"></div>
     <div id="full-result" class="status" aria-live="polite">Verdict hidden until evaluation reaches the output wires.</div>
     <div class="callout">
-      <strong>Constant rounds:</strong> garbling and OT happen up front, then Bob evaluates the whole circuit locally. Communication is one big batch — depth doesn't add round-trips. That's the signature property of garbled circuits.
+      <strong>Depth-independent evaluation:</strong> after this lab's garbling and input-transfer setup, Bob evaluates the whole circuit locally, so circuit depth adds no evaluation round-trips. Exact end-to-end round counts depend on the chosen OT and setup protocol.
     </div>`,
   );
 }
@@ -387,18 +401,18 @@ function exhibit5(): string {
     `
     <div class="card-grid">
       <div class="card">
-        <h3>What's guaranteed</h3>
+        <h3>What the semi-honest model intends</h3>
         <ul>
-          <li><strong>Semi-honest</strong> security: safe if both follow the protocol.</li>
-          <li>Bob sees only labels + one output mapping → learns just the result.</li>
-          <li>Point-and-permute hides which row corresponds to which inputs.</li>
+          <li>In a proved <strong>semi-honest</strong> construction, both parties follow the protocol and privacy is defined against their resulting views.</li>
+          <li>The evaluator receives labels and an output decoding, rather than the garbler's raw input.</li>
+          <li>Random select bits route evaluation without naming their logical values.</li>
         </ul>
       </div>
       <div class="card">
         <h3>What it doesn't cover (by default)</h3>
         <ul>
           <li><strong>Malicious</strong> parties need cut-and-choose or authenticated garbling — real overhead.</li>
-          <li>A garbled circuit is <strong>single-use</strong>: reusing labels breaks privacy.</li>
+          <li>This lab's conventional one-time encoding is <strong>single-use</strong>: its label-reuse experiment breaks privacy.</li>
           <li>This exhibit uses two-party Yao garbling. Multiparty protocols include BMR garbling and secret-sharing protocols such as BGW and SPDZ.</li>
         </ul>
       </div>
@@ -423,15 +437,15 @@ function exhibit5(): string {
     </table>
     </div>
     <div id="efficiency-live" class="status" aria-live="polite">Run Exhibit 4 to measure this circuit's real garbled-payload size and estimate a classic-garbling counterfactual for its XOR gates.</div>
-    <h3 style="margin-top:1rem;">Watch the single-use rule break: a live label-reuse attack</h3>
-    <p>Everything above says a garbled circuit must be <strong>single-use</strong>. Here's why, run for real. Alice garbles one AND gate with a secret input bit <em>a</em>. Then she (wrongly) reuses it, so Bob ends up holding <em>both</em> of his labels B⁰ <em>and</em> B¹. Two honest decryptions later, her "hidden" bit falls out — no cryptography is broken, only the protocol rule.</p>
+    <h3 style="margin-top:1rem;">Watch this one-time encoding's rule break: a live label-reuse attack</h3>
+    <p>This conventional teaching construction assigns labels for one evaluation. Alice garbles one AND gate with a secret input bit <em>a</em>, then wrongly lets Bob evaluate the same encoding under both B⁰ and B¹. Two authentic decryptions later, equality of the output labels reveals her bit. This is a deliberate API misuse, not a break of a fresh one-time garbling or a claim about specialized reusable-garbling schemes.</p>
     <div class="stepper" role="group" aria-label="Reuse attack controls">
       <button id="run-reuse" class="btn btn-primary" type="button">Garble a gate &amp; run the attack</button>
     </div>
     <div id="reuse-stage" class="status" aria-live="polite">Alice's bit is chosen at random and never sent. Run the attack and watch Bob compute it anyway.</div>
-    ${quiz('s1', 'Why must a garbled circuit never be evaluated twice with the same labels?', [
+    ${quiz('s1', 'Why must this one-time garbled encoding not be evaluated twice with the same labels?', [
       { label: 'It would be too slow', correct: false, explain: 'Speed isn\'t the issue — reuse is a security failure, not a performance one.' },
-      { label: 'Reusing labels can leak input bits', correct: true, explain: 'Right. Seeing which rows decrypt across two runs lets the evaluator correlate labels to logical values. Each circuit is single-use.' },
+      { label: 'Reusing labels can leak input bits', correct: true, explain: 'Right. In this construction, comparing the two recovered output labels reveals whether Alice’s AND input was 0 or 1.' },
       { label: 'The AES key expires', correct: false, explain: 'There\'s no expiry; the problem is correlation across reuse of the same wire labels.' },
     ])}`,
   );
@@ -472,21 +486,21 @@ function notesAndRefs(): string {
       <div class="section-body">
         <p>This demo runs <strong>real cryptography</strong> in your browser — but it is a teaching model. Where it simplifies, it says so:</p>
         <ul>
-          <li><strong>Gate encryption.</strong> Each row is encrypted under a single key <code>H(A‖B‖gateId)</code> with AES-128-GCM, rather than the textbook double-encryption <code>Enc<sub>A</sub>(Enc<sub>B</sub>(out))</code>. Both bind a row to a pair of input labels; the hash form is closer to modern hash-based garbling and keeps the visual to one padlock per row.</li>
+          <li><strong>Gate encryption.</strong> Each row is encrypted under the lab-defined key <code>H(A‖B‖gateId)</code> with AES-128-GCM. This is a real authenticated-encryption computation, but it is not one of the garbling schemes proved in Bellare–Hoang–Rogaway, so it does not inherit those proofs.</li>
           <li><strong>GCM as the “did it open?” signal.</strong> The authentication tag is what makes a wrong-key decryption fail cleanly — handy for the “why only one row opens” view. Production garbling uses point-and-permute so it never trial-decrypts at all.</li>
           <li><strong>Free XOR</strong> is implemented for real (global Δ with forced-1 lsb); XOR gates cost zero ciphertext. Half Gates and row reduction are described, not implemented.</li>
-          <li><strong>OT</strong> is genuine Chou–Orlandi in the ed25519 group (Curve25519's twisted-Edwards form) via <code>@noble/curves</code>. One standalone OT per input bit — no OT extension.</li>
+          <li><strong>OT</strong> follows the Chou–Orlandi DH-style message flow in the ed25519 group via <code>@noble/curves</code>. It runs one standalone transfer per input bit, with no OT extension. The corrected ePrint explicitly withdraws the proceedings version's UC-security claim.</li>
           <li><strong>Cofactor 8.</strong> That OT runs in the raw ed25519 group, whose cofactor is 8, and never clears it. Production Chou–Orlandi wants cofactor clearing or a prime-order abstraction such as ristretto255; without one, small-subgroup contributions can leak the receiver's choice bit and put the security reduction out of reach.</li>
-          <li><strong>Security model is semi-honest.</strong> No cut-and-choose; don't guard real secrets with this code.</li>
+          <li><strong>No security theorem is claimed for this composition.</strong> It is a semi-honest teaching model with a custom row cipher, raw-group OT and no malicious-security compiler. Do not guard real secrets with this code.</li>
           <li>The "God view" exists only because we control both parties here. In a real run, Bob has labels, never bits.</li>
         </ul>
         <h2 id="refs-heading" style="margin-top:1rem;">References</h2>
         <ul>
-          <li>A. C. Yao, <em>How to Generate and Exchange Secrets</em>, FOCS 1986.</li>
-          <li>M. Bellare, V. T. Hoang, P. Rogaway, <em>Foundations of Garbled Circuits</em>, CCS 2012.</li>
-          <li>V. Kolesnikov, T. Schneider, <em>Improved Garbled Circuit: Free XOR Gates and Applications</em>, ICALP 2008.</li>
-          <li>S. Zahur, M. Rosulek, D. Evans, <em>Two Halves Make a Whole (Half Gates)</em>, EUROCRYPT 2015.</li>
-          <li>T. Chou, C. Orlandi, <em>The Simplest Protocol for Oblivious Transfer</em>, LATINCRYPT 2015.</li>
+          <li>Y. Lindell, B. Pinkas, <a href="https://eprint.iacr.org/2004/175" target="_blank" rel="noopener"><em>A Proof of Yao’s Protocol for Secure Two-Party Computation</em></a>, IACR ePrint 2004/175.</li>
+          <li>M. Bellare, V. T. Hoang, P. Rogaway, <a href="https://doi.org/10.1145/2382196.2382279" target="_blank" rel="noopener"><em>Foundations of Garbled Circuits</em></a>, CCS 2012.</li>
+          <li>V. Kolesnikov, T. Schneider, <a href="https://doi.org/10.1007/978-3-540-70583-3_40" target="_blank" rel="noopener"><em>Improved Garbled Circuit: Free XOR Gates and Applications</em></a>, ICALP 2008.</li>
+          <li>S. Zahur, M. Rosulek, D. Evans, <a href="https://doi.org/10.1007/978-3-662-46803-6_8" target="_blank" rel="noopener"><em>Two Halves Make a Whole</em></a>, EUROCRYPT 2015.</li>
+          <li>T. Chou, C. Orlandi, <a href="https://eprint.iacr.org/2015/267" target="_blank" rel="noopener"><em>The Simplest Protocol for Oblivious Transfer</em>, corrected ePrint</a>, 2015.</li>
         </ul>
       </div>
     </section>`;
@@ -954,7 +968,7 @@ function wireEvents(): void {
           <li>Bob sent <code>B = ${shortHex(trace.BHex)}</code> — folds in his choice ${choice}, but looks identical to Alice either way.</li>
           <li>Alice replied with two ciphertexts keyed to <code>A = ${shortHex(trace.AHex)}</code>.</li>
           <li>Bob derived one key and recovered <strong>label for bit ${choice}</strong> = <code>${shortHex(trace.receivedHex)}</code>.</li>
-          <li>Alice never learns <em>which</em> box opened.</li>
+          <li>Alice's displayed honest transcript does not identify <em>which</em> box opened.</li>
         </ol>`;
     }),
   );
@@ -1062,4 +1076,15 @@ function stopAuto(): void {
   maybe('#proto-gate')?.setAttribute('aria-live', 'polite');
 }
 
+function normalizeChallengeHash(): void {
+  if (window.location.hash === '#student-adversary' || window.location.hash === '#attack-challenge') {
+    history.replaceState(history.state, '', '#challenge');
+  }
+}
+
+normalizeChallengeHash();
+window.addEventListener('hashchange', () => {
+  normalizeChallengeHash();
+  if (window.location.hash === '#challenge') q('#challenge').scrollIntoView();
+});
 render();

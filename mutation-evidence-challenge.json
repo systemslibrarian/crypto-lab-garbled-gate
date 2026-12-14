@@ -1,0 +1,85 @@
+{
+  "recordedAt": "2026-12-14T14:14:02.675Z",
+  "source": "src/challenge/reuse-recovery.ts",
+  "expectedMutationCount": 12,
+  "baselinePassed": true,
+  "baselineArtifactSha256": "4fc04fff23310295f990d0426c8ae5f648ac40f0264d8d985177c344dd5a4916",
+  "sourceSha256": "bc3423e372bc78f87a1b05c9840442ee1611410e8cb8e5028fb1e75fc9c3c0eb",
+  "mutations": [
+    {
+      "name": "query budget enlarged",
+      "owner": "pins the result and call limits",
+      "mutantArtifactSha256": "44d9a38f4758603d123eaaf1e037194161bb1a7ac0c960fd25788884744fe118",
+      "killed": true
+    },
+    {
+      "name": "public budget enlarged",
+      "owner": "pins the result and call limits",
+      "mutantArtifactSha256": "d138c1a58506a1444e3f9dca5ef9f05495232cf8e59455eea0812f8d66d50eec",
+      "killed": true
+    },
+    {
+      "name": "result length enlarged",
+      "owner": "pins the result and call limits",
+      "mutantArtifactSha256": "d9b60c8b5c4af081fc20d0de2a59487785fa076aa1ef4bc6d088142e041e7292",
+      "killed": true
+    },
+    {
+      "name": "label equality inference inverted",
+      "owner": "accepts equality recovery for both hidden bits and rejects a no-query fixed control",
+      "mutantArtifactSha256": "7c4d2d6c1c90edeff98c577ac2cf48f923d25480b3d60a92e07dd6731c41c1cb",
+      "killed": true
+    },
+    {
+      "name": "distinct-input inference removed from transcript completion",
+      "owner": "checks every win condition fail closed",
+      "mutantArtifactSha256": "70d8e9206b553997e00855e4df0dfb765e04aabb370978aaf0a7b3b0292baf2d",
+      "killed": true
+    },
+    {
+      "name": "relationship predicate removed from win",
+      "owner": "checks every win condition fail closed",
+      "mutantArtifactSha256": "7aec1a41639a1ba4fd36b4d2cc073656aa03482d4abb829b36deee0e18e12369",
+      "killed": true
+    },
+    {
+      "name": "hidden-bit predicate removed from win",
+      "owner": "checks every win condition fail closed",
+      "mutantArtifactSha256": "69b73482956d8620d8def432d1e29a2635af67b62080d129b0cc265ee6180efa",
+      "killed": true
+    },
+    {
+      "name": "real garbling replaced by a plaintext shortcut",
+      "owner": "keeps oracle answers on the real AES-GCM garbling path",
+      "mutantArtifactSha256": "be7d74ee67803fdc49a80dd1762c542d18a2d166b46f2c4c551004ad74b3a6be",
+      "killed": true
+    },
+    {
+      "name": "duplicate input accepted",
+      "owner": "charges malformed and duplicate calls, requires distinct inputs and enforces both budgets",
+      "mutantArtifactSha256": "e66866b8735f5486d245aff5d99c41197fb85142c4527981b92b2d51eb7805dd",
+      "killed": true
+    },
+    {
+      "name": "invalid Bob bit accepted",
+      "owner": "charges malformed and duplicate calls, requires distinct inputs and enforces both budgets",
+      "mutantArtifactSha256": "8f37e101c6fc6681a67bb81d71059265bfc386b31b62fb169b5e2406a7103747",
+      "killed": true
+    },
+    {
+      "name": "empty answer accepted",
+      "owner": "rejects malformed answers, info arguments and invalid entropy",
+      "mutantArtifactSha256": "620f32e09ac1ead8fa078b3eb75fc7c736e43e64852ece86cc175ec250ebbe11",
+      "killed": true
+    },
+    {
+      "name": "nonempty info argument accepted",
+      "owner": "rejects malformed answers, info arguments and invalid entropy",
+      "mutantArtifactSha256": "310252c6405313eea62cf659f8c1c452dbec5ed77e90dbe6e0dcae971a203c51",
+      "killed": true
+    }
+  ],
+  "restored": true,
+  "restoredArtifactSha256": "4fc04fff23310295f990d0426c8ae5f648ac40f0264d8d985177c344dd5a4916",
+  "allKilled": true
+}
