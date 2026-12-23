@@ -221,18 +221,44 @@ function render(): void {
   }
 }
 
+/** The exhibit strip: one jump link per exhibit, numbered in page order, with
+ * the Challenge last. The number is aria-hidden, so each link is named by its
+ * title alone. The `toc` class stays for the claims spec's selector. */
 function navStrip(): string {
   const items = [
-    ['ex1', "1 · Millionaire's Problem"],
-    ['ex2', '2 · One garbled gate'],
-    ['ex3', '3 · Oblivious Transfer'],
-    ['ex4', '4 · Full circuit'],
-    ['ex5', '5 · Security & cost'],
-    ['ex6', '6 · In production'],
+    ['ex1', "Millionaire's Problem"],
+    ['ex2', 'One garbled gate'],
+    ['ex3', 'Oblivious Transfer'],
+    ['ex4', 'Full circuit'],
+    ['ex5', 'Security & cost'],
+    ['ex6', 'In production'],
+    ['challenge', 'Challenge'],
   ];
-  return `<nav class="toc" aria-label="Exhibits">
-    ${items.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}
+  return `<nav class="exhibit-strip toc" aria-label="Exhibits">
+    <ol role="list">
+      ${items
+        .map(
+          ([id, t], i) =>
+            `<li><a class="exhibit-strip-item" href="#${id}"><span class="exhibit-strip-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${esc(t)}</a></li>`,
+        )
+        .join('')}
+    </ol>
   </nav>`;
+}
+
+/** Underline the exhibit being read: the last strip target whose top has passed
+ * just under the sticky top bar (each target's scroll-margin-top is 5rem). */
+function markCurrentExhibit(): void {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
+  let current = -1;
+  links.forEach((link, index) => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target && target.getBoundingClientRect().top <= 96) current = index;
+  });
+  links.forEach((link, index) => {
+    if (index === current) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
 }
 
 function exhibit1(): string {
@@ -1085,3 +1111,17 @@ window.addEventListener('hashchange', () => {
   if (window.location.hash === '#challenge') q('#challenge').scrollIntoView();
 });
 render();
+
+let stripFrame = 0;
+window.addEventListener(
+  'scroll',
+  () => {
+    if (stripFrame) return;
+    stripFrame = window.requestAnimationFrame(() => {
+      stripFrame = 0;
+      markCurrentExhibit();
+    });
+  },
+  { passive: true },
+);
+markCurrentExhibit();

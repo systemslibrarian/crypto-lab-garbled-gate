@@ -146,6 +146,9 @@
 </script>
     <div id="app" tabindex="-1"></div>
 
+    <!-- The page column: Further reading, Related demos and the footer share the
+         .container width of <main>'s content, so their edges line up with the exhibits. -->
+    <div class="container">
     <!-- BEGIN GENERATED FURTHER READING -->
 
 <section id="further-reading" aria-labelledby="further-reading-title">
@@ -179,11 +182,10 @@
   </nav>
 
 <!-- END GENERATED RELATED DEMOS -->
-
-    <!-- No opacity here: dimming the text drops it below WCAG AA contrast. -->
-    <footer role="contentinfo" style="text-align:center; padding: 1.5rem; font-size: 0.85rem; margin-top: 2rem;">
-      Whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31
+    <footer class="scripture-footer">
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

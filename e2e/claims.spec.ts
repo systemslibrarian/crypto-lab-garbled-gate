@@ -120,9 +120,10 @@ test('all six exhibits plus the honest-implementation notes render', async ({ pa
   }
   await expect(page.locator('#notes-heading')).toBeVisible();
   await expect(page.locator('#refs-heading')).toBeVisible();
-  // One nav link per exhibit, each pointing at a section that exists.
+  // One strip link per exhibit, Challenge last, each pointing at a target that exists.
   const hrefs = await page.$$eval('.toc a', (as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toEqual(['#ex1', '#ex2', '#ex3', '#ex4', '#ex5', '#ex6']);
+  expect(hrefs).toEqual(['#ex1', '#ex2', '#ex3', '#ex4', '#ex5', '#ex6', '#challenge']);
+  for (const href of hrefs) await expect(page.locator(href!)).toBeAttached();
   // The notes must name the simplifications the README says are documented.
   const notes = page.locator('section', { has: page.locator('#notes-heading') });
   await expect(notes).toContainText('Cofactor 8');

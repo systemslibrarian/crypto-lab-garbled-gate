@@ -472,26 +472,73 @@ output {
    Garbled-gate visual components
    ════════════════════════════════════════════════════════════════════════ */
 
-/* ── Table of contents nav ─────────────────────────────────────────────── */
-.toc {
+/* ── Exhibit strip (jump menu) ─────────────────────────────────────────
+   One row of equal cells on a desktop, two columns on a phone. --strip-line is
+   the cell boundary: the lab's control-border colour, --border-strong (3.85:1
+   against the page, 3.49:1 against a cell, 3.12:1 against a hovered cell).
+   Each cell draws its own top and left line; the list draws the right and
+   bottom edge, so every cell keeps a 3:1 edge. */
+.exhibit-strip { --strip-line: var(--control-border, var(--border-strong, var(--border))); margin: 1.25rem 0; }
+.exhibit-strip > ol,
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol { margin: 0; }
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 1rem 0 0;
-}
-.toc a {
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
   text-decoration: none;
-  font-size: 0.84rem;
-  font-weight: 600;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background-color: var(--surface);
-  color: var(--text-muted);
+  cursor: pointer;
 }
-.toc a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text-muted); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.exhibit-strip-item[aria-selected="true"],
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol,
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd),
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Strip targets stop just under the sticky top bar. */
+#ex1,
+#ex2,
+#ex3,
+#ex4,
+#ex5,
+#ex6,
+#challenge {
+  scroll-margin-top: 5rem;
 }
 
 /* ── Button variants ───────────────────────────────────────────────────── */
@@ -1035,19 +1082,17 @@ output {
 .challenge-section .section-body {
   padding: 0;
 }
-/* ── Further reading and Related demos ─────────────────────────────────
-   Written by scripts/reading-sync.mjs from src/reading.json and
-   src/related.json: the shared end of every lab page, outside <main>. */
+/* ── Further reading, Related demos and the scripture footer ───────────
+   The first two are written by scripts/reading-sync.mjs from src/reading.json
+   and src/related.json. All three sit after <main>, in the page's .container
+   column (index.html), so they share the exhibits' edges. */
 #further-reading,
-.related-demos {
+.related-demos,
+.scripture-footer {
   box-sizing: border-box;
-  width: min(1100px, calc(100% - 2.2rem));
-  margin-right: auto;
-  margin-left: auto;
 }
 #further-reading {
-  margin-top: 2.5rem;
-  margin-bottom: 1.5rem;
+  margin: 2.5rem 0 1.5rem;
   padding: 1.25rem 1.25rem 1rem;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -1075,7 +1120,7 @@ output {
   overflow-wrap: anywhere;
 }
 .related-demos {
-  margin-bottom: 1.5rem;
+  margin: 0 0 1.5rem;
 }
 .related-demos ul {
   display: flex;
@@ -1097,6 +1142,17 @@ output {
 .related-demos a:focus-visible {
   border-color: var(--accent);
   text-decoration: underline;
+}
+.scripture-footer {
+  margin: 0;
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  text-align: center;
+}
+.scripture-footer p {
+  margin: 0.35rem 0;
+  line-height: 1.55;
 }
 @media (max-width: 480px) {
   #further-reading {
