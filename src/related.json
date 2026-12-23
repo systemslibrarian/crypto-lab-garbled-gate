@@ -1,0 +1,7 @@
+[
+  { "id": "ot-gate", "title": "OT Gate" },
+  { "id": "psi-gate", "title": "PSI Gate" },
+  { "id": "shamir-gate", "title": "Shamir Gate" },
+  { "id": "gg20-wallet", "title": "GG20 Wallet" },
+  { "id": "frost-threshold", "title": "FROST Threshold" }
+]

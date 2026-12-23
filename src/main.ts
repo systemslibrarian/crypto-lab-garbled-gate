@@ -15,7 +15,6 @@ import {
   type MillionaireProtocolResult,
   type ReuseAttackResult,
 } from './yao';
-import { readingSectionMarkup } from './reading';
 import { mountGarbledGateChallenge } from './student-challenge';
 
 // ── State ────────────────────────────────────────────────────────────────
@@ -217,8 +216,6 @@ function render(): void {
   renderAndStage();
   renderCircuitStage();
   mountGarbledGateChallenge(q('#challenge'));
-  const reading = maybe('#lecture-reading');
-  if (reading) reading.innerHTML = readingSectionMarkup();
   if (window.location.hash === '#challenge') {
     window.requestAnimationFrame(() => q('#challenge').scrollIntoView());
   }
@@ -467,7 +464,7 @@ function exhibit6(): string {
 ├─ BGW (1988) — information-theoretic MPC
 ├─ SPDZ (2012) — malicious-secure, dishonest majority
 └─ ABY (2015) — mix Arithmetic / Boolean / Yao</div>
-    <nav aria-label="Related demos" class="status" style="margin-top:0.8rem;">
+    <nav aria-label="Continue across the Crypto-Lab suite" class="status" style="margin-top:0.8rem;">
       Continue across the Crypto-Lab suite:
       <ul>
         <li><a href="https://systemslibrarian.github.io/crypto-lab-ot-gate/" target="_blank" rel="noopener">OT Gate</a> — the 1-of-2 OT used here, in depth.</li>

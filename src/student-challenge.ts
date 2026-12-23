@@ -2,6 +2,7 @@ import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
   type StudentExercise,
+  type StudentExerciseCard,
   type StudentWorkspace,
 } from 'crypto-lab-hidden-bit/experiments';
 
@@ -11,7 +12,41 @@ import {
   CHALLENGE_QUERY_LIMIT,
   createGarbledGateReuseChallenge,
 } from './challenge/reuse-recovery';
-import { withReading } from './reading';
+import reading from './reading.json';
+
+/** The Challenge card points at two Further reading entries (src/reading.json, by
+ * Master Catalog id) and says what to look for in each. */
+const CHALLENGE_READING = [
+  {
+    catalogId: 'CL293',
+    short: 'Bellare, Hoang and Rogaway (2012)',
+    why: 'The challenge is an intentional violation of this lab’s one-time encoding contract, not a general attack on fresh garbling.',
+  },
+  {
+    catalogId: 'CL28383',
+    short: 'Kolesnikov and Schneider (2008)',
+    why: 'The same two output labels persist across the two misused evaluations, so equality exposes whether AND(a,0) and AND(a,1) are the same logical value.',
+  },
+] as const;
+
+function withChallengeReading(card: StudentExerciseCard): StudentExerciseCard {
+  const entries = CHALLENGE_READING.map((pointer) => {
+    const entry = reading.find((record) => record.catalogId === pointer.catalogId);
+    if (!entry) throw new Error(`Further reading has no entry ${pointer.catalogId}`);
+    return { ...pointer, entry };
+  });
+  return {
+    ...card,
+    notes: [...(card.notes ?? []), ...entries.map(({ entry, why }) => `Read: ${entry.citation} ${why}`)],
+    links: [
+      ...(card.links ?? []),
+      ...entries.map(({ entry, short }) => ({
+        href: entry.doi ? `https://doi.org/${entry.doi}` : entry.officialSource!,
+        label: `${short}, ${entry.doi ? 'via its DOI' : 'official source (no DOI)'}`,
+      })),
+    ],
+  };
+}
 
 export const PYTHON_STARTER = starter;
 export const PYTHON_LABEL_EQUALITY = solution;
@@ -29,7 +64,7 @@ const exercise: StudentExercise<Uint8Array> = {
     explanation:
       'Recovery success is the fraction of fresh garbled gates for which both distinct evaluations were issued and the returned byte equals both Alice’s hidden bit and the output-label equality relation. A blind fixed bit is correct with probability 1/2.',
   },
-  card: withReading('challenge', {
+  card: withChallengeReading({
     construction:
       'A fresh AES-128-GCM garbled AND gate with fresh 128-bit wire labels and a uniformly random hidden Alice input.',
     game:

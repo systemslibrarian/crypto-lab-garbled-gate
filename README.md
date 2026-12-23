@@ -47,13 +47,22 @@ The final **Challenge** runs student-written Python in the shared isolated runne
 - **Privacy-preserving machine-learning inference** lets a client and a model owner jointly evaluate a model without exposing inputs or weights.
 - Production systems require a reviewed protocol, concrete security model, hardened implementation, and deployment-specific leakage analysis; this lab supplies none of those assurances.
 
-## Primary reading
+## Further reading
 
-- Yehuda Lindell and Benny Pinkas, [A Proof of Yao’s Protocol for Secure Two-Party Computation](https://eprint.iacr.org/2004/175), IACR ePrint 2004/175.
-- Mihir Bellare, Viet Tung Hoang and Phillip Rogaway, [Foundations of Garbled Circuits](https://doi.org/10.1145/2382196.2382279), CCS 2012.
-- Vladimir Kolesnikov and Thomas Schneider, [Improved Garbled Circuit: Free XOR Gates and Applications](https://doi.org/10.1007/978-3-540-70583-3_40), ICALP 2008.
-- Samee Zahur, Mike Rosulek and David Evans, [Two Halves Make a Whole](https://doi.org/10.1007/978-3-662-46803-6_8), EUROCRYPT 2015.
-- Tung Chou and Claudio Orlandi, [The Simplest Protocol for Oblivious Transfer](https://eprint.iacr.org/2015/267), corrected ePrint 2015/267.
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original secure-computation paper.** Andrew C. Yao, “Protocols for Secure Computations,” IEEE FOCS, 1982, pp. 160–164. [doi:10.1109/sfcs.1982.38](https://doi.org/10.1109/sfcs.1982.38). Poses the question this lab starts from, how several parties can compute a function of their private inputs without giving those inputs away, and answers it with one-way functions; Exhibit 1’s millionaire comparison is the two-party case.
+- **Millionaire’s problem.** Yehuda Lindell and Benny Pinkas, “A Proof of Yao’s Protocol for Secure Two-Party Computation,” IACR ePrint 2004/175. [Official source (no DOI)](https://eprint.iacr.org/2004/175). Millionaire’s problem: The proof states the semi-honest protocol and security claim that the lab illustrates without claiming to instantiate.
+- **Millionaire’s problem, One garbled gate, Challenge.** Mihir Bellare, Viet Tung Hoang and Phillip Rogaway, “Foundations of Garbled Circuits,” ACM CCS, 2012, pp. 784–796. [doi:10.1145/2382196.2382279](https://doi.org/10.1145/2382196.2382279). Millionaire’s problem: The formal garbling syntax separates garbling, encoding, evaluation and decoding instead of treating “Yao” as one monolithic algorithm. One garbled gate: Use the formal privacy, obliviousness and authenticity notions to distinguish a teaching construction from a proved garbling scheme. Challenge: The challenge is an intentional violation of this lab’s one-time encoding contract, not a general attack on fresh garbling.
+- **One garbled gate, Security and cost, Challenge.** Vladimir Kolesnikov and Thomas Schneider, “Improved Garbled Circuit: Free XOR Gates and Applications,” ICALP, 2008. [doi:10.1007/978-3-540-70583-3_40](https://doi.org/10.1007/978-3-540-70583-3_40). One garbled gate: The global offset and opposite select-bit invariant explain the labels and zero-cost XOR gates shown here. Security and cost: The construction is proved in the semi-honest random-oracle setting and depends on a shared offset, which is why cross-run correlations must be scoped carefully. Challenge: The same two output labels persist across the two misused evaluations, so equality exposes whether AND(a,0) and AND(a,1) are the same logical value.
+- **Oblivious transfer.** Tung Chou and Claudio Orlandi, “The Simplest Protocol for Oblivious Transfer,” IACR ePrint 2015/267, corrected version. [Official source (no DOI)](https://eprint.iacr.org/2015/267). Oblivious transfer: The corrected ePrint gives the DH-style OT used by the lab and explicitly withdraws the proceedings version’s UC-security claim.
+- **Small-subgroup attacks on Diffie–Hellman protocols.** Cas Cremers and Dennis Jackson, “Prime, Order Please! Revisiting Small Subgroup and Invalid Curve Attacks on Protocols using Diffie-Hellman,” IEEE CSF, 2019. [doi:10.1109/csf.2019.00013](https://doi.org/10.1109/csf.2019.00013). Explains the gap between proofs that assume a prime-order Diffie–Hellman group and implementations that use groups not of prime order, and models the small-subgroup attacks that live in that gap: the reason Exhibit 3’s OT, run in the raw ed25519 group with cofactor 8, claims no security reduction.
+- **Security and cost.** Samee Zahur, Mike Rosulek and David Evans, “Two Halves Make a Whole: Reducing Data Transfer in Garbled Circuits Using Half Gates,” EUROCRYPT, 2015, pp. 220–250. [doi:10.1007/978-3-662-46803-6_8](https://doi.org/10.1007/978-3-662-46803-6_8). Security and cost: Half Gates reduce an AND gate to two ciphertexts while remaining compatible with Free XOR; the lab compares this cost but does not implement it.
+- **Why classic garbled circuits are single-use.** Shafi Goldwasser, Yael Tauman Kalai, Raluca Ada Popa, Vinod Vaikuntanathan and Nickolai Zeldovich, “Reusable Garbled Circuits and Succinct Functional Encryption,” ACM STOC, 2013, pp. 555–564. [doi:10.1145/2488608.2488678](https://doi.org/10.1145/2488608.2488678). Starts from the limitation that the label-reuse attack of Exhibit 5 and the Challenge exploit, that every garbled-circuit construction known at the time offered no security once used on more than one input, and builds reusable garbled circuits from an LWE-based functional encryption scheme.
+
+<!-- END GENERATED FURTHER READING -->
 
 ## How to Run Locally
 
@@ -75,11 +84,15 @@ npm run test:challenge-mutations
 
 ## Related Demos
 
-- [crypto-lab-ot-gate](https://systemslibrarian.github.io/crypto-lab-ot-gate/) — Chou-Orlandi Oblivious Transfer, the primitive that exchanges input labels here.
-- [crypto-lab-gg20-wallet](https://systemslibrarian.github.io/crypto-lab-gg20-wallet/) — threshold ECDSA, MPC applied to signing.
-- [crypto-lab-frost-threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/) — threshold Schnorr signing, another MPC protocol.
-- [crypto-lab-shamir-gate](https://systemslibrarian.github.io/crypto-lab-shamir-gate/) — secret sharing, the alternative MPC foundation compared in Exhibit 5.
-- [crypto-lab-psi-gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/) — private set intersection, a headline garbled-circuit application.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [OT Gate](https://systemslibrarian.github.io/crypto-lab-ot-gate/)
+- [PSI Gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/)
+- [Shamir Gate](https://systemslibrarian.github.io/crypto-lab-shamir-gate/)
+- [GG20 Wallet](https://systemslibrarian.github.io/crypto-lab-gg20-wallet/)
+- [FROST Threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

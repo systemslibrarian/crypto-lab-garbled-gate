@@ -1,0 +1,72 @@
+[
+  {
+    "label": "Original secure-computation paper",
+    "citation": "Andrew C. Yao, “Protocols for Secure Computations,” IEEE FOCS, 1982, pp. 160–164.",
+    "doi": "10.1109/sfcs.1982.38",
+    "catalogId": "CL10139",
+    "checkedUtc": "2026-12-23",
+    "note": "Poses the question this lab starts from, how several parties can compute a function of their private inputs without giving those inputs away, and answers it with one-way functions; Exhibit 1’s millionaire comparison is the two-party case."
+  },
+  {
+    "label": "Millionaire’s problem",
+    "citation": "Yehuda Lindell and Benny Pinkas, “A Proof of Yao’s Protocol for Secure Two-Party Computation,” IACR ePrint 2004/175.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2004/175",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "IACR ePrint report 2004/175; the Master Catalog row (EP2004-0175) carries no DOI, and the lab cites this ePrint version.",
+    "catalogId": "EP2004-0175",
+    "checkedUtc": "2026-12-14",
+    "note": "Millionaire’s problem: The proof states the semi-honest protocol and security claim that the lab illustrates without claiming to instantiate."
+  },
+  {
+    "label": "Millionaire’s problem, One garbled gate, Challenge",
+    "citation": "Mihir Bellare, Viet Tung Hoang and Phillip Rogaway, “Foundations of Garbled Circuits,” ACM CCS, 2012, pp. 784–796.",
+    "doi": "10.1145/2382196.2382279",
+    "catalogId": "CL293",
+    "checkedUtc": "2026-12-14",
+    "note": "Millionaire’s problem: The formal garbling syntax separates garbling, encoding, evaluation and decoding instead of treating “Yao” as one monolithic algorithm. One garbled gate: Use the formal privacy, obliviousness and authenticity notions to distinguish a teaching construction from a proved garbling scheme. Challenge: The challenge is an intentional violation of this lab’s one-time encoding contract, not a general attack on fresh garbling."
+  },
+  {
+    "label": "One garbled gate, Security and cost, Challenge",
+    "citation": "Vladimir Kolesnikov and Thomas Schneider, “Improved Garbled Circuit: Free XOR Gates and Applications,” ICALP, 2008.",
+    "doi": "10.1007/978-3-540-70583-3_40",
+    "catalogId": "CL28383",
+    "checkedUtc": "2026-12-14",
+    "note": "One garbled gate: The global offset and opposite select-bit invariant explain the labels and zero-cost XOR gates shown here. Security and cost: The construction is proved in the semi-honest random-oracle setting and depends on a shared offset, which is why cross-run correlations must be scoped carefully. Challenge: The same two output labels persist across the two misused evaluations, so equality exposes whether AND(a,0) and AND(a,1) are the same logical value."
+  },
+  {
+    "label": "Oblivious transfer",
+    "citation": "Tung Chou and Claudio Orlandi, “The Simplest Protocol for Oblivious Transfer,” IACR ePrint 2015/267, corrected version.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2015/267",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "The lab cites the corrected IACR ePrint 2015/267, which has no DOI; the proceedings DOI on the Master Catalog row (EP2015-0267) is the version whose UC-security claim the correction withdraws.",
+    "catalogId": "EP2015-0267",
+    "checkedUtc": "2026-12-14",
+    "note": "Oblivious transfer: The corrected ePrint gives the DH-style OT used by the lab and explicitly withdraws the proceedings version’s UC-security claim."
+  },
+  {
+    "label": "Small-subgroup attacks on Diffie–Hellman protocols",
+    "citation": "Cas Cremers and Dennis Jackson, “Prime, Order Please! Revisiting Small Subgroup and Invalid Curve Attacks on Protocols using Diffie-Hellman,” IEEE CSF, 2019.",
+    "doi": "10.1109/csf.2019.00013",
+    "catalogId": "CL279",
+    "checkedUtc": "2026-12-23",
+    "note": "Explains the gap between proofs that assume a prime-order Diffie–Hellman group and implementations that use groups not of prime order, and models the small-subgroup attacks that live in that gap: the reason Exhibit 3’s OT, run in the raw ed25519 group with cofactor 8, claims no security reduction."
+  },
+  {
+    "label": "Security and cost",
+    "citation": "Samee Zahur, Mike Rosulek and David Evans, “Two Halves Make a Whole: Reducing Data Transfer in Garbled Circuits Using Half Gates,” EUROCRYPT, 2015, pp. 220–250.",
+    "doi": "10.1007/978-3-662-46803-6_8",
+    "catalogId": "CL507",
+    "checkedUtc": "2026-12-14",
+    "note": "Security and cost: Half Gates reduce an AND gate to two ciphertexts while remaining compatible with Free XOR; the lab compares this cost but does not implement it."
+  },
+  {
+    "label": "Why classic garbled circuits are single-use",
+    "citation": "Shafi Goldwasser, Yael Tauman Kalai, Raluca Ada Popa, Vinod Vaikuntanathan and Nickolai Zeldovich, “Reusable Garbled Circuits and Succinct Functional Encryption,” ACM STOC, 2013, pp. 555–564.",
+    "doi": "10.1145/2488608.2488678",
+    "catalogId": "CL528",
+    "checkedUtc": "2026-12-23",
+    "note": "Starts from the limitation that the label-reuse attack of Exhibit 5 and the Challenge exploit, that every garbled-circuit construction known at the time offered no security once used on more than one input, and builds reusable garbled circuits from an LWE-based functional encryption scheme."
+  }
+]

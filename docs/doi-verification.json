@@ -1,0 +1,99 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: the DOI resolves in OpenAlex, and its title, first author and, where the Master Catalog row gives one, year match that row (a row that holds the ePrint version gives the ePrint year: Half Gates 2014, Goldwasser et al. 2012; the Free XOR row gives no year). The papers added on 2026-12-23 (Yao 1982, Cremers and Jackson 2019, Goldwasser et al. 2013) were also checked against their OpenAlex abstracts. The two IACR ePrint entries without a DOI (Lindell and Pinkas 2004/175, the corrected Chou and Orlandi 2015/267) are not listed here.",
+  "records": [
+    {
+      "doi": "10.1109/sfcs.1982.38",
+      "title": "Protocols for secure computations",
+      "authors": [
+        "Andrew Chi-Chih Yao"
+      ],
+      "year": 1982,
+      "venue": "Annual Symposium on Foundations of Computer Science",
+      "pages": "160-164",
+      "catalogId": "CL10139",
+      "citation": "Andrew C. Yao, “Protocols for Secure Computations,” IEEE FOCS, 1982, pp. 160–164.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sfcs.1982.38"
+    },
+    {
+      "doi": "10.1145/2382196.2382279",
+      "title": "Foundations of garbled circuits",
+      "authors": [
+        "Mihir Bellare",
+        "Viet Tung Hoang",
+        "Phillip Rogaway"
+      ],
+      "year": 2012,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "784-796",
+      "catalogId": "CL293",
+      "citation": "Mihir Bellare, Viet Tung Hoang and Phillip Rogaway, “Foundations of Garbled Circuits,” ACM CCS, 2012, pp. 784–796.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2382196.2382279"
+    },
+    {
+      "doi": "10.1007/978-3-540-70583-3_40",
+      "title": "Improved Garbled Circuit: Free XOR Gates and Applications",
+      "authors": [
+        "Vladimir Kolesnikov",
+        "Thomas H. Schneider"
+      ],
+      "year": 2008,
+      "venue": "Lecture notes in computer science",
+      "pages": "486-498",
+      "catalogId": "CL28383",
+      "citation": "Vladimir Kolesnikov and Thomas Schneider, “Improved Garbled Circuit: Free XOR Gates and Applications,” ICALP, 2008.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-70583-3_40"
+    },
+    {
+      "doi": "10.1109/csf.2019.00013",
+      "title": "Prime, Order Please! Revisiting Small Subgroup and Invalid Curve Attacks on Protocols using Diffie-Hellman",
+      "authors": [
+        "Cas J. F. Cremers",
+        "Dennis Jackson"
+      ],
+      "year": 2019,
+      "venue": "IEEE Computer Security Foundations Workshop (CSFW)",
+      "catalogId": "CL279",
+      "citation": "Cas Cremers and Dennis Jackson, “Prime, Order Please! Revisiting Small Subgroup and Invalid Curve Attacks on Protocols using Diffie-Hellman,” IEEE CSF, 2019.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/csf.2019.00013"
+    },
+    {
+      "doi": "10.1007/978-3-662-46803-6_8",
+      "title": "Two Halves Make a Whole: Reducing Data Transfer in Garbled Circuits Using Half Gates",
+      "authors": [
+        "Samee Zahur",
+        "Mike Rosulek",
+        "David Evans"
+      ],
+      "year": 2015,
+      "venue": "Lecture notes in computer science",
+      "pages": "220-250",
+      "catalogId": "CL507",
+      "citation": "Samee Zahur, Mike Rosulek and David Evans, “Two Halves Make a Whole: Reducing Data Transfer in Garbled Circuits Using Half Gates,” EUROCRYPT, 2015, pp. 220–250.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-46803-6_8"
+    },
+    {
+      "doi": "10.1145/2488608.2488678",
+      "title": "Reusable garbled circuits and succinct functional encryption",
+      "authors": [
+        "Shafi Goldwasser",
+        "Yael Tauman Kalai",
+        "Raluca Ada Popa",
+        "Vinod Vaikuntanathan",
+        "Nickolai Zeldovich"
+      ],
+      "year": 2013,
+      "venue": "ACM Symposium on Theory of Computing (STOC)",
+      "pages": "555-564",
+      "catalogId": "CL528",
+      "citation": "Shafi Goldwasser, Yael Tauman Kalai, Raluca Ada Popa, Vinod Vaikuntanathan and Nickolai Zeldovich, “Reusable Garbled Circuits and Succinct Functional Encryption,” ACM STOC, 2013, pp. 555–564.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2488608.2488678"
+    }
+  ]
+}
