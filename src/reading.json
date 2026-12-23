@@ -62,7 +62,7 @@
     "note": "Security and cost: Half Gates reduce an AND gate to two ciphertexts while remaining compatible with Free XOR; the lab compares this cost but does not implement it."
   },
   {
-    "label": "Why classic garbled circuits are single-use",
+    "label": "The single-use limit of garbled circuits",
     "citation": "Shafi Goldwasser, Yael Tauman Kalai, Raluca Ada Popa, Vinod Vaikuntanathan and Nickolai Zeldovich, “Reusable Garbled Circuits and Succinct Functional Encryption,” ACM STOC, 2013, pp. 555–564.",
     "doi": "10.1145/2488608.2488678",
     "catalogId": "CL528",
