@@ -10,6 +10,18 @@ const NEGATIVE = `def recover(oracle) -> bytes:
     oracle.info()
     return bytes([0])
 `;
+const WORDS = JSON.parse(readFileSync(new URL('../python/fixtures/messages.json', import.meta.url), 'utf8')) as {
+  errors: Record<string, string>;
+};
+// The worked attack with its one idea removed: both evaluations, then always a = 0.
+const GUESS_CONTROL = SOLUTION.replace('a = 0 if label_b0 == label_b1 else 1', 'a = 0');
+
+async function runError(page: Page, source: string): Promise<void> {
+  await page.locator('#student-code').fill(source);
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 240_000 });
+}
 
 async function runBatch(page: Page, source: string, trials: number): Promise<number> {
   await page.locator('#student-code').fill(source);
@@ -86,6 +98,33 @@ test.describe('Python Garbled Gate label-reuse Challenge', () => {
       timeout: 240_000,
     });
     await expect(page.locator('#student-state')).toContainText('exactly 1 byte');
+  });
+
+  test('a guess that ignores the labels wins only about half of the games', async ({ page }) => {
+    expect(GUESS_CONTROL).not.toBe(SOLUTION);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./#challenge');
+    // Binomial(20, 1/2): 0 or 20 wins happen with probability 2^-19 together.
+    const wins = await runBatch(page, GUESS_CONTROL, 20);
+    expect(wins).toBeGreaterThan(0);
+    expect(wins).toBeLessThan(20);
+  });
+
+  test('misuse ends the batch with the words the student sees', async ({ page }) => {
+    await page.goto('./#challenge');
+    const cases: [string, string][] = [
+      ['def recover(oracle) -> bytes:\n    oracle.evaluate(2)\n    return bytes([0])\n', WORDS.errors.evaluate_input!],
+      ['def recover(oracle) -> bytes:\n    oracle.evaluate(True)\n    return bytes([0])\n', WORDS.errors.evaluate_input!],
+      ['def recover(oracle) -> bytes:\n    oracle.evaluate(0)\n    oracle.evaluate(0)\n    return bytes([0])\n', WORDS.errors.duplicate!.replace('{bit}', '0')],
+      ['def recover(oracle) -> bytes:\n    a = oracle.evaluate(0)\n    b = oracle.evaluate(1)\n    return int(a != b)\n', WORDS.errors.answer_type!],
+      ['def recover(oracle) -> bytes:\n    oracle.info()\n    oracle.info()\n    return bytes([0])\n', WORDS.errors.shared_info_limit!],
+      ['def recover(oracle) -> bytes:\n    oracle.evaluate(0)\n    oracle.evaluate(1)\n    return bytes([oracle._alice_bit])\n', "The oracle has no method '_alice_bit'"],
+    ];
+    for (const [source, words] of cases) {
+      await runError(page, source);
+      await expect(page.locator('#student-state')).toContainText(words);
+      await expect(page.locator('#student-wins')).toHaveText('0');
+    }
   });
 
   test('Challenge and Further reading have zero axe violations in the production build', async ({ page }) => {

@@ -30,7 +30,7 @@ Six interactive exhibits, built to be *watched*, not just read:
 
 The lab executes real cryptographic operations in the browser (WebCrypto AES-128-GCM, `@noble/curves` ed25519, and the Free-XOR global-offset invariant), but real primitives do not by themselves make this composition production-secure. An **Honest implementation notes** section documents the teaching simplifications.
 
-The final **Challenge** runs student-written Python in the shared isolated runner. Each trial creates one fresh, real AES-GCM garbled AND gate, deliberately evaluates it twice with the same labels, and asks the program to recover Alice's bit from output-label equality. The downloadable Python kit mirrors the interface and fail-closed checker.
+The final **Challenge** lets students write the label-reuse attack themselves in Python, in the page. Every game garbles a new, real AES-GCM AND gate, wrongly evaluates it twice with the same labels, and asks the program to find Alice's secret bit from the two output labels. A take-home Python kit plays the same game on the student's own computer.
 
 ## What Can Go Wrong
 
@@ -63,6 +63,26 @@ The research papers and specifications behind this lab: where each construction 
 - **The single-use limit of garbled circuits.** Shafi Goldwasser, Yael Tauman Kalai, Raluca Ada Popa, Vinod Vaikuntanathan and Nickolai Zeldovich, “Reusable Garbled Circuits and Succinct Functional Encryption,” ACM STOC, 2013, pp. 555–564. [doi:10.1145/2488608.2488678](https://doi.org/10.1145/2488608.2488678). Starts from the limitation that the label-reuse attack of Exhibit 5 and the Challenge exploit, that every garbled-circuit construction known at the time offered no security once used on more than one input, and builds reusable garbled circuits from an LWE-based functional encryption scheme.
 
 <!-- END GENERATED FURTHER READING -->
+
+## Challenge: recover Alice's bit from a reused garbled gate
+
+The Challenge panel at the end of the page runs a student's Python program in a separate worker, once per game.
+
+- **What the program receives.** An `oracle` with two methods. `oracle.evaluate(0)` and `oracle.evaluate(1)` evaluate the same garbled AND gate with Bob's input b = 0 and b = 1 and return the 16-byte output label for a AND b, where a is Alice's secret bit. Each input may be used once. `oracle.info()` (free, once) returns the rules as a dict.
+- **What it returns.** `def recover(oracle) -> bytes:` returns one byte, `bytes([0])` or `bytes([1])`.
+- **How a game is won.** The program made both evaluations and returned a. Every game draws a new random a and garbles a new gate with new labels (crypto randomness), using the lab's own `garbleAndGateDemo` and `evaluateAndGateDemo`. A repeated or third evaluation, any input other than 0 or 1, a second `info()` call, an answer that is not one byte, an error or a game longer than 4 seconds stops the batch and never counts as a win.
+- **Predicted results.** The worked attack compares the two labels: a AND 0 = 0, and a AND 1 = a, so the labels are equal exactly when a = 0. It wins every game. A program that ignores the labels and guesses wins with probability 1/2; a program that does not make both evaluations never wins.
+- **The kit.** `python/` (downloadable from the panel as `garbled-gate-python-kit.zip`) has the starter, the worked attack, `run_game.py` and its own tests. The student's program runs in a separate Python process that sees only `info` and `evaluate`. The page and the kit read their words from `python/fixtures/messages.json`; `python/fixtures/reuse.json` is one garbled AND gate computed with Python's `cryptography` package, which both test suites reproduce.
+
+## Build & Verify
+
+```bash
+npm test                          # 43 unit tests (Vitest); one of them runs the kit's 24 Python tests when python3 is installed
+npm run build                     # reading check, type check and production build
+npm run test:e2e                  # 23 browser tests (Playwright, Chromium); test:challenge runs the Challenge and reading specs
+npm run test:python               # the kit's 24 tests alone
+npm run test:challenge-mutations  # 22 deliberate mistakes in the Challenge game, each caught by its own unit test
+```
 
 ## How to Run Locally
 

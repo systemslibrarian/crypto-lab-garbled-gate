@@ -38,14 +38,18 @@ test.describe('WCAG A/AA gate', () => {
   });
 
   test('dark theme, desktop width', async ({ page }) => {
-    test.slow();
+    // The last states run the Challenge, and Python's first start alone can take a
+    // minute on a busy machine: more time than test.slow() gives.
+    test.setTimeout(420_000);
     await boot(page, 'dark');
     await driveAllStates(page, 'dark @1280');
   });
 
 
   test('dark theme, 380px reflow width', async ({ page }) => {
-    test.slow();
+    // The last states run the Challenge, and Python's first start alone can take a
+    // minute on a busy machine: more time than test.slow() gives.
+    test.setTimeout(420_000);
     await page.setViewportSize(NARROW);
     await boot(page, 'dark');
     await driveAllStates(page, 'dark @380');

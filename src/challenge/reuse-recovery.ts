@@ -4,20 +4,23 @@
  *
  * Both oracle answers come from the lab's real WebCrypto AES-128-GCM garbling
  * and evaluation path. The oracle never returns the retained hidden bit.
+ * The words the student sees are kept in python/fixtures/messages.json, which
+ * the Python kit reads too.
  */
 import {
   createBudgetedGame,
-  readBytes,
   type KitJudgement,
   type StudentGame,
   type WireValue,
 } from 'crypto-lab-hidden-bit/experiments';
 
-import { evaluateAndGateDemo, garbleAndGateDemo, randomBit } from '../yao';
+import words from '../../python/fixtures/messages.json';
+import { evaluateAndGateDemo, garbleAndGateDemo, randomBit, type AndGateDemo } from '../yao';
 
 export const CHALLENGE_QUERY_LIMIT = 2;
 export const CHALLENGE_PUBLIC_LIMIT = 1;
 export const CHALLENGE_RESULT_BYTES = 1;
+export const CHALLENGE_WORDS = words;
 
 export interface ChallengeEntropy {
   bit(): 0 | 1;
@@ -41,7 +44,7 @@ const webEntropy: ChallengeEntropy = { bit: randomBit };
 
 function parseBobBit(raw: unknown): 0 | 1 {
   if (typeof raw !== 'number' || !Number.isInteger(raw) || (raw !== 0 && raw !== 1)) {
-    throw new TypeError('oracle.evaluate(b) requires the integer 0 or 1.');
+    throw new TypeError(words.errors.evaluate_input);
   }
   return raw;
 }
@@ -93,12 +96,28 @@ export function evaluateRecovery(
   };
 }
 
-export function buildReuseInstance(entropy: ChallengeEntropy = webEntropy): ReuseInstance {
+/** The sentence for the first condition that failed, or the win sentence. */
+export function explainRecovery(result: ReuseEvaluation): string {
+  if (result.won) return words.details.won;
+  if (!result.answerInRange) return words.details.answer_range;
+  if (!result.transcriptComplete) return words.details.transcript;
+  if (!result.relationshipMatches) return words.details.relationship;
+  return words.details.exact;
+}
+
+/**
+ * One fresh game. `garble` is the lab's real garbleAndGateDemo; tests may pass
+ * a fixed gate (python/fixtures/reuse.json) instead.
+ */
+export function buildReuseInstance(
+  entropy: ChallengeEntropy = webEntropy,
+  garble: () => Promise<AndGateDemo> = garbleAndGateDemo,
+): ReuseInstance {
   const hiddenAliceBit = entropy.bit();
   if (hiddenAliceBit !== 0 && hiddenAliceBit !== 1) {
     throw new Error('Challenge entropy returned a value other than 0 or 1.');
   }
-  const demo = garbleAndGateDemo();
+  const demo = garble();
   const issued: { bobBit: 0 | 1; outputLabel: Uint8Array }[] = [];
 
   return {
@@ -107,12 +126,12 @@ export function buildReuseInstance(entropy: ChallengeEntropy = webEntropy): Reus
       valid_inputs: [0, 1],
       query_limit: CHALLENGE_QUERY_LIMIT,
       distinct_inputs_required: true,
-      result_encoding: 'return exactly one byte: 0x00 for Alice bit 0 or 0x01 for Alice bit 1',
+      result_encoding: words.info.result_encoding,
     },
     async evaluate(raw: unknown): Promise<Uint8Array> {
       const bobBit = parseBobBit(raw);
       if (issued.some((entry) => entry.bobBit === bobBit)) {
-        throw new Error(`oracle.evaluate(${bobBit}) is a duplicate; inputs must be distinct.`);
+        throw new Error(words.errors.duplicate.replace('{bit}', String(bobBit)));
       }
       const result = await evaluateAndGateDemo(await demo, hiddenAliceBit, bobBit, false);
       if (!result.decryptOk) throw new Error('The real AES-GCM garbled evaluation did not authenticate.');
@@ -124,10 +143,19 @@ export function buildReuseInstance(entropy: ChallengeEntropy = webEntropy): Reus
   };
 }
 
+export function parseRecoveryAnswer(raw: unknown): Uint8Array {
+  if (!(raw instanceof Uint8Array)) throw new TypeError(words.errors.answer_type);
+  if (raw.length !== CHALLENGE_RESULT_BYTES) {
+    throw new TypeError(words.errors.answer_length.replace('{count}', String(raw.length)));
+  }
+  return raw.slice();
+}
+
 export function createGarbledGateReuseChallenge(
   entropy: ChallengeEntropy = webEntropy,
+  garble: () => Promise<AndGateDemo> = garbleAndGateDemo,
 ): StudentGame<Uint8Array> {
-  const instance = buildReuseInstance(entropy);
+  const instance = buildReuseInstance(entropy, garble);
   return createBudgetedGame<Uint8Array>({
     budget: CHALLENGE_QUERY_LIMIT,
     publicLimit: CHALLENGE_PUBLIC_LIMIT,
@@ -138,8 +166,8 @@ export function createGarbledGateReuseChallenge(
           const noArgument = argument === null
             || argument === undefined
             || (Array.isArray(argument) && argument.length === 0);
-          if (!noArgument) throw new TypeError('Call oracle.info() with no argument.');
-          return instance.info as unknown as WireValue;
+          if (!noArgument) throw new TypeError(words.errors.info_argument);
+          return { ...instance.info, valid_inputs: [...instance.info.valid_inputs] } as unknown as WireValue;
         },
       },
       evaluate: {
@@ -147,27 +175,14 @@ export function createGarbledGateReuseChallenge(
         run: (argument: unknown) => instance.evaluate(argument),
       },
     },
-    parseResult(raw: unknown): Uint8Array {
-      if (!(raw instanceof Uint8Array)) {
-        throw new TypeError('recover(oracle) must return bytes containing one recovered bit.');
-      }
-      return readBytes(raw, 'recover(oracle) result', { exact: CHALLENGE_RESULT_BYTES });
-    },
+    parseResult: parseRecoveryAnswer,
     judge(answer, log): KitJudgement {
       const recovered = answer[0]!;
       const result = evaluateRecovery(recovered, instance.hiddenAliceBit, instance.issued);
       return {
         won: result.won,
-        title: result.won ? 'Reused-label secret recovered' : 'Recovery rejected',
-        detail: result.won
-          ? 'The two real garbled evaluations reveal whether their opaque output labels match, which exactly recovers Alice’s hidden AND-gate input.'
-          : !result.answerInRange
-            ? 'Return exactly one byte whose value is 0 or 1.'
-            : !result.transcriptComplete
-              ? 'Evaluate both distinct Bob inputs, 0 and 1, before returning a bit.'
-              : !result.relationshipMatches
-                ? 'The returned bit does not match the equality relationship between the two output labels.'
-                : 'The returned bit does not equal Alice’s fresh hidden input.',
+        title: result.won ? words.titles.won : words.titles.lost,
+        detail: explainRecovery(result),
         record: {
           requests: instance.issued.length,
           request_limit: CHALLENGE_QUERY_LIMIT,

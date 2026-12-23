@@ -15,17 +15,18 @@ import {
 import reading from './reading.json';
 
 /** The Challenge card points at two Further reading entries (src/reading.json, by
- * Master Catalog id) and says what to look for in each. */
+ * Master Catalog id) and says what to look for in each. Each note claims only what
+ * the source's abstract says (checked through OpenAlex and the IACR ePrint page). */
 const CHALLENGE_READING = [
+  {
+    catalogId: 'CL528',
+    short: 'Goldwasser et al. (2013)',
+    why: 'Its abstract says that every garbled-circuit construction known at the time “offers no security if used on multiple inputs”. This game shows that on one AND gate.',
+  },
   {
     catalogId: 'CL293',
     short: 'Bellare, Hoang and Rogaway (2012)',
-    why: 'The challenge is an intentional violation of this lab’s one-time encoding contract, not a general attack on fresh garbling.',
-  },
-  {
-    catalogId: 'CL28383',
-    short: 'Kolesnikov and Schneider (2008)',
-    why: 'The same two output labels persist across the two misused evaluations, so equality exposes whether AND(a,0) and AND(a,1) are the same logical value.',
+    why: 'It turns garbled circuits into a “garbling scheme” with formal security notions such as privacy. This lab’s gate is a teaching version and is not one of the schemes proved there.',
   },
 ] as const;
 
@@ -51,41 +52,41 @@ function withChallengeReading(card: StudentExerciseCard): StudentExerciseCard {
 export const PYTHON_STARTER = starter;
 export const PYTHON_LABEL_EQUALITY = solution;
 
-const exercise: StudentExercise<Uint8Array> = {
+export const reuseExercise: StudentExercise<Uint8Array> = {
   id: 'garbled-gate-label-reuse',
-  label: 'Recover Alice’s hidden input',
+  label: 'Recover Alice’s secret bit',
   description:
-    'Exploit one incorrectly reused garbled AND gate by comparing the opaque output labels from Bob inputs 0 and 1.',
-  inputHint: 'Return exactly one byte: 00 for Alice bit 0 or 01 for Alice bit 1.',
+    'Alice garbled one AND gate with her secret bit a. By mistake, she lets Bob evaluate the same garbled gate twice: once with his input b = 0 and once with b = 1. Use the two output labels to find a.',
+  inputHint: 'Return one byte: bytes([0]) if a = 0, or bytes([1]) if a = 1.',
   apiHint:
-    'def recover(oracle) may call info() once and evaluate(b) twice with distinct integer inputs b=0 and b=1. Each evaluation returns one opaque 16-byte output label.',
+    'oracle.evaluate(0) and oracle.evaluate(1) each return a 16-byte output label; call each one once. oracle.info() is optional (once) and returns the rules as a dict.',
   metric: {
     kind: 'recovery',
     explanation:
-      'Recovery success is the fraction of fresh garbled gates for which both distinct evaluations were issued and the returned byte equals both Alice’s hidden bit and the output-label equality relation. A blind fixed bit is correct with probability 1/2.',
+      'Success rate: the share of games in which your program made both evaluations and returned Alice’s bit a. Every game has a new garbled gate, new labels and a new random a. A program that ignores the labels and guesses wins with probability 1/2.',
   },
   card: withChallengeReading({
     construction:
-      'A fresh AES-128-GCM garbled AND gate with fresh 128-bit wire labels and a uniformly random hidden Alice input.',
+      'One AND gate, garbled with this lab’s real AES-128-GCM code, as in Exhibit 2. Every game makes new random 16-byte wire labels and a new random secret bit a for Alice.',
     game:
-      'Evaluate that same gate for Bob inputs 0 and 1, compare the two opaque output labels, and recover Alice’s bit.',
+      'Alice’s input label for a stays the same, and the gate is wrongly evaluated two times: with Bob’s input b = 0 and with b = 1. Each time you get the output label for the bit a AND b. You never see a, and nothing tells you which bit an output label stands for.',
     budget:
-      `${CHALLENGE_QUERY_LIMIT} counted evaluations and one free info call. Inputs must be distinct; malformed and duplicate calls consume their documented call before failure.`,
+      `${CHALLENGE_QUERY_LIMIT} calls to oracle.evaluate: one with 0 and one with 1. A repeated input, any other input or a third call ends the game as an error. oracle.info() is free, once per game.`,
     predict:
-      'The two labels match exactly when Alice’s bit is 0 and differ when it is 1. A no-query answer fails because the transcript is incomplete.',
+      'a AND 0 is 0 for both values of a. What is a AND 1? So, in which case are the two output labels the same?',
   }),
   starter: 'async function attack(_oracle) { return Uint8Array.of(0); }',
   python: {
     starter,
-    apiHint: 'def recover(oracle) -> bytes returns exactly one byte whose value is 0 or 1.',
+    apiHint: 'recover(oracle) calls oracle.evaluate(0) and oracle.evaluate(1) once each (16-byte labels) and returns bytes([0]) or bytes([1]).',
   },
   worked: {
     source: 'async function attack(_oracle) { return Uint8Array.of(0); }',
     pythonSource: solution,
-    title: 'Compare the two reused output labels',
-    prediction: 'Exact recovery on every fresh trial.',
+    title: 'Compare the two output labels',
+    prediction: 'Wins every game.',
     explanation:
-      'AND(a,0)=0 while AND(a,1)=a. The same output-wire encoding is reused, so equal labels mean a=0 and unequal labels mean a=1. This demonstrates a misuse of this one-time teaching construction; fresh single-use garbling is not broken.',
+      'With b = 0 the gate computes a AND 0 = 0, so you always get the output label for 0. With b = 1 it computes a AND 1 = a. If a = 0, that is the label for 0 again, and the two labels are equal. If a = 1, it is the label for 1, a different 16-byte value. So equal labels mean a = 0, and different labels mean a = 1. No key and no cipher is broken: the leak comes only from evaluating one garbled gate on two inputs. The fix is to garble a new gate, with new labels, for every evaluation. Then the two output labels are unrelated random values, and comparing them tells Bob nothing about a.',
   },
   createGame: () => createGarbledGateReuseChallenge(),
 };
@@ -93,31 +94,31 @@ const exercise: StudentExercise<Uint8Array> = {
 export function mountGarbledGateChallenge(panel: HTMLElement): StudentWorkspace {
   panel.classList.add('student-workspace');
   return mountStudentWorkspace(panel, {
-    exercises: [exercise],
+    exercises: [reuseExercise],
     kind: 'Recover',
     level: 'Advanced',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    goal: 'Recover Alice’s fresh hidden bit by detecting output-label equality after one garbled gate is wrongly reused.',
+    goal: 'Find Alice’s secret bit a from one garbled AND gate that Bob is wrongly allowed to evaluate twice.',
     intro:
-      'A one-time garbled gate should receive one evaluator input. This game intentionally violates that contract: your program receives both evaluations of the same fresh gate and measures exactly what the cross-run correlation reveals.',
+      'A garbled gate like the ones in this lab is meant for one evaluation only. In this game, Alice garbles one AND gate with her secret bit a and then makes a mistake: she lets Bob evaluate the same gate twice, once with his input 0 and once with his input 1. Each evaluation gives Bob an output label, 16 random-looking bytes that hide the output bit. Exhibit 5 showed this mistake; here your program plays Bob and must find a.',
     rules:
-      'Each trial samples a fresh Alice bit and fresh garbling. Call info() at most once, then evaluate() exactly twice with distinct inputs 0 and 1. Return exactly one byte valued 0 or 1. The checker requires the complete transcript, the equality inference, and the hidden bit to agree; malformed calls, wrong types, exceptions and timeouts fail closed.',
+      'Every game has a new garbled gate, new random labels and a new random bit a. Your program must call oracle.evaluate(0) and oracle.evaluate(1), once each, and may call oracle.info() once. It must return one byte, bytes([0]) or bytes([1]). You win when both evaluations were made and your byte is a. A wrong input, a repeated or third evaluation, an error or a game longer than 4 seconds stops the batch, and it never counts as a win.',
     runtimeHint:
-      'Every trial receives a fresh Python namespace and fresh AES-GCM garbling. Python runs in an isolated worker with an external deadline; a timeout terminates it and a later Run starts clean.',
+      'Every game runs your program again from the start, with a new gate and a new bit a. Python runs in a separate worker on this page; a game that takes longer than 4 seconds is stopped, and the next Run starts clean.',
     traceHint:
-      'The transcript contains only the public contract, Bob’s two inputs, and the two opaque 16-byte output labels. It never prints Alice’s bit before scoring.',
+      'Your calls in the last game and the 16-byte labels they returned. Alice’s bit a is not shown.',
     languages: ['python'],
     classroom: {
       title: 'A classroom experiment',
       steps: [
-        'Predict the AND output for Bob input 0 without decoding any label.',
-        'Evaluate the same gate for Bob inputs 0 and 1.',
-        'Turn equality of the returned labels into Alice’s bit.',
-        'Explain why this is a reuse failure rather than a break of fresh single-use garbling.',
+        'Write the truth table of a AND b. Which output does b = 0 give when a = 0, and when a = 1?',
+        'Run the starter. Look at the two labels it prints in a few games.',
+        'Write the rule that turns the two labels into a, and run 20 games.',
+        'Explain why a new garbled gate for every evaluation stops this attack.',
       ],
       handIn:
-        'Submit your Python program, completed run identifier and successes, plus one sentence proving why the equality test recovers Alice’s bit.',
+        'Your program, your wins out of 20 games, and two or three sentences that explain why your rule always finds a.',
     },
     defaultTrials: 10,
     maxTrials: 20,

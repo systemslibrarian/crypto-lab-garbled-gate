@@ -1,10 +1,73 @@
 {
+  "source": "One garbled AND gate in the lab's row format (src/yao.ts): wire labels zero and zero XOR delta, row key SHA-256(A || B || 'AND-demo') cut to 16 bytes, AES-128-GCM over the output label, row stored at slot 2*lsb(A) + lsb(B). The labels, delta and IVs are fixed values chosen for this file.",
+  "computed_with": "Python hashlib.sha256 and cryptography.hazmat AESGCM (an independent implementation; not the lab's code and not the kit's code)",
+  "gate": {
+    "delta": "8f3a5c71d2e4096b1a2b3c4d5e6f7081",
+    "wireA": {
+      "zero": "00112233445566778899aabbccddeef0",
+      "one": "8f2b7e4296b16f1c92b296f692b29e71"
+    },
+    "wireB": {
+      "zero": "0f1e2d3c4b5a69788796a5b4c3d2e1f1",
+      "one": "8024714d99be60139dbd99f99dbd9170"
+    },
+    "wireOut": {
+      "zero": "123456789abcdef01122334455667788",
+      "one": "9d0e0a094858d79b0b090f090b090709"
+    },
+    "rows": [
+      {
+        "slot": 0,
+        "selectBits": [0, 0],
+        "trueInputs": [0, 1],
+        "outBit": 0,
+        "ivHex": "a1a1a1a1a1a1a1a1a1a1a1a1",
+        "cipherHex": "8cdf060ee2665ccbabf2c83082b27235764f18040db568b1af2342b4dd9892c5"
+      },
+      {
+        "slot": 1,
+        "selectBits": [0, 1],
+        "trueInputs": [0, 0],
+        "outBit": 0,
+        "ivHex": "a0a0a0a0a0a0a0a0a0a0a0a0",
+        "cipherHex": "5d7c6473f14364158f9dcb142862722a48bb720465ee3cc1fa065f7656bce944"
+      },
+      {
+        "slot": 2,
+        "selectBits": [1, 0],
+        "trueInputs": [1, 1],
+        "outBit": 1,
+        "ivHex": "a3a3a3a3a3a3a3a3a3a3a3a3",
+        "cipherHex": "9750495ba9be08c8f7bafe657be2ade5db76b0bb4478d78da069ed689a6fe7bc"
+      },
+      {
+        "slot": 3,
+        "selectBits": [1, 1],
+        "trueInputs": [1, 0],
+        "outBit": 0,
+        "ivHex": "a2a2a2a2a2a2a2a2a2a2a2a2",
+        "cipherHex": "1015d6ee852f896009e0a6b3b8ae62b76a6ee2940ded0ef915aa1c960e9b9198"
+      }
+    ]
+  },
   "hidden_zero": [
-    { "bob_bit": 0, "output_label": [18, 52, 86, 120, 154, 188, 222, 240, 17, 34, 51, 68, 85, 102, 119, 136] },
-    { "bob_bit": 1, "output_label": [18, 52, 86, 120, 154, 188, 222, 240, 17, 34, 51, 68, 85, 102, 119, 136] }
+    {
+      "bob_bit": 0,
+      "output_label": [18, 52, 86, 120, 154, 188, 222, 240, 17, 34, 51, 68, 85, 102, 119, 136]
+    },
+    {
+      "bob_bit": 1,
+      "output_label": [18, 52, 86, 120, 154, 188, 222, 240, 17, 34, 51, 68, 85, 102, 119, 136]
+    }
   ],
   "hidden_one": [
-    { "bob_bit": 0, "output_label": [18, 52, 86, 120, 154, 188, 222, 240, 17, 34, 51, 68, 85, 102, 119, 136] },
-    { "bob_bit": 1, "output_label": [137, 103, 69, 35, 1, 239, 205, 171, 152, 118, 84, 50, 16, 254, 220, 186] }
+    {
+      "bob_bit": 0,
+      "output_label": [18, 52, 86, 120, 154, 188, 222, 240, 17, 34, 51, 68, 85, 102, 119, 136]
+    },
+    {
+      "bob_bit": 1,
+      "output_label": [157, 14, 10, 9, 72, 88, 215, 155, 11, 9, 15, 9, 11, 9, 7, 9]
+    }
   ]
 }

@@ -23,9 +23,15 @@ const testFile = 'src/challenge/reuse-recovery.test.ts';
 const original = readFileSync(join(root, sourceFile), 'utf8');
 
 const contractOwner = 'pins the result and call limits';
+const infoOwner = 'discloses only the public rules in info';
+const fixtureOwner = 'reproduces the independent fixture gate through the lab evaluator';
 const pathOwner = 'keeps oracle answers on the real AES-GCM garbling path';
 const recoveryOwner = 'accepts equality recovery for both hidden bits and rejects a no-query fixed control';
+const freshOwner = 'draws a fresh hidden bit and fresh labels for every game';
 const winOwner = 'checks every win condition fail closed';
+const lengthOwner = 'requires exactly two evaluations even when the bit is right';
+const explainOwner = 'explains the first failed condition in plain words';
+const lossOwner = 'shows the loss words for a wrong bit and for a missing evaluation';
 const budgetOwner = 'charges malformed and duplicate calls, requires distinct inputs and enforces both budgets';
 const schemaOwner = 'rejects malformed answers, info arguments and invalid entropy';
 
@@ -34,10 +40,28 @@ const mutations = [
   ['public budget enlarged', 'export const CHALLENGE_PUBLIC_LIMIT = 1;', 'export const CHALLENGE_PUBLIC_LIMIT = 2;', contractOwner],
   ['result length enlarged', 'export const CHALLENGE_RESULT_BYTES = 1;', 'export const CHALLENGE_RESULT_BYTES = 2;', contractOwner],
   [
+    'info discloses the hidden bit',
+    'result_encoding: words.info.result_encoding,',
+    'result_encoding: words.info.result_encoding,\n      ...({ hidden_bit: hiddenAliceBit } as object),',
+    infoOwner,
+  ],
+  [
     'label equality inference inverted',
     'return labelsEqual(atZero.outputLabel, atOne.outputLabel) ? 0 : 1;',
     'return labelsEqual(atZero.outputLabel, atOne.outputLabel) ? 1 : 0;',
     recoveryOwner,
+  ],
+  [
+    'hidden bit fixed at 1',
+    'const hiddenAliceBit = entropy.bit();',
+    'const hiddenAliceBit = (entropy.bit(), 1) as 0 | 1;',
+    freshOwner,
+  ],
+  [
+    'one garbled gate shared by every game',
+    'const demo = garble();',
+    'const demo = ((globalThis as { __gate?: Promise<AndGateDemo> }).__gate ??= garble());',
+    freshOwner,
   ],
   [
     'distinct-input inference removed from transcript completion',
@@ -58,10 +82,40 @@ const mutations = [
     winOwner,
   ],
   [
+    'transcript predicate removed from win',
+    'won: answerInRange && transcriptComplete && relationshipMatches && exact,',
+    'won: answerInRange && relationshipMatches && exact,',
+    lengthOwner,
+  ],
+  [
+    'explanations checked in the wrong order',
+    'if (!result.transcriptComplete) return words.details.transcript;\n  if (!result.relationshipMatches) return words.details.relationship;',
+    'if (!result.relationshipMatches) return words.details.relationship;\n  if (!result.transcriptComplete) return words.details.transcript;',
+    explainOwner,
+  ],
+  [
+    'win title shown after a loss',
+    'title: result.won ? words.titles.won : words.titles.lost,',
+    'title: words.titles.won,',
+    lossOwner,
+  ],
+  [
+    'record counts the limit instead of the evaluations',
+    'requests: instance.issued.length,',
+    'requests: CHALLENGE_QUERY_LIMIT,',
+    lossOwner,
+  ],
+  [
     'real garbling replaced by a plaintext shortcut',
     "const result = await evaluateAndGateDemo(await demo, hiddenAliceBit, bobBit, false);\n      if (!result.decryptOk) throw new Error('The real AES-GCM garbled evaluation did not authenticate.');\n      const outputLabel = hexToBytes(result.outputLabelHex);",
     "void demo;\n      const outputLabel = Uint8Array.of(hiddenAliceBit & bobBit);",
     pathOwner,
+  ],
+  [
+    'authentication failure ignored',
+    "if (!result.decryptOk) throw new Error('The real AES-GCM garbled evaluation did not authenticate.');",
+    "if (false) throw new Error('The real AES-GCM garbled evaluation did not authenticate.');",
+    fixtureOwner,
   ],
   [
     'duplicate input accepted',
@@ -71,20 +125,32 @@ const mutations = [
   ],
   [
     'invalid Bob bit accepted',
-    "if (typeof raw !== 'number' || !Number.isInteger(raw) || (raw !== 0 && raw !== 1)) {\n    throw new TypeError('oracle.evaluate(b) requires the integer 0 or 1.');\n  }\n  return raw;",
-    "if (typeof raw !== 'number' || !Number.isInteger(raw) || (raw !== 0 && raw !== 1 && raw !== 2)) {\n    throw new TypeError('oracle.evaluate(b) requires the integer 0 or 1.');\n  }\n  return raw as 0 | 1;",
+    "if (typeof raw !== 'number' || !Number.isInteger(raw) || (raw !== 0 && raw !== 1)) {\n    throw new TypeError(words.errors.evaluate_input);\n  }\n  return raw;",
+    "if (typeof raw !== 'number' || !Number.isInteger(raw) || (raw !== 0 && raw !== 1 && raw !== 2)) {\n    throw new TypeError(words.errors.evaluate_input);\n  }\n  return raw as 0 | 1;",
     budgetOwner,
   ],
   [
-    'empty answer accepted',
-    "readBytes(raw, 'recover(oracle) result', { exact: CHALLENGE_RESULT_BYTES })",
-    "readBytes(raw, 'recover(oracle) result', { min: 0, max: CHALLENGE_RESULT_BYTES })",
+    'boolean Bob bit accepted',
+    "if (typeof raw !== 'number' || !Number.isInteger(raw) || (raw !== 0 && raw !== 1)) {",
+    "if (typeof raw === 'boolean') return raw ? 1 : 0;\n  if (typeof raw !== 'number' || !Number.isInteger(raw) || (raw !== 0 && raw !== 1)) {",
+    budgetOwner,
+  ],
+  [
+    'wrong answer length accepted',
+    'if (raw.length !== CHALLENGE_RESULT_BYTES) {',
+    'if (raw.length > CHALLENGE_RESULT_BYTES + 1) {',
+    schemaOwner,
+  ],
+  [
+    'non-bytes answer accepted',
+    'if (!(raw instanceof Uint8Array)) throw new TypeError(words.errors.answer_type);',
+    'if (!(raw instanceof Uint8Array)) return parseRecoveryAnswer(Uint8Array.from(raw as ArrayLike<number>));',
     schemaOwner,
   ],
   [
     'nonempty info argument accepted',
-    "if (!noArgument) throw new TypeError('Call oracle.info() with no argument.');",
-    "if (false && !noArgument) throw new TypeError('Call oracle.info() with no argument.');",
+    'if (!noArgument) throw new TypeError(words.errors.info_argument);',
+    'if (false && !noArgument) throw new TypeError(words.errors.info_argument);',
     schemaOwner,
   ],
 ];
@@ -129,7 +195,9 @@ const build = () => {
   requirePass('npm', ['run', 'build'], 'production build failed');
   return artifactHash();
 };
-const test = () => run('npx', ['vitest', 'run', testFile]);
+const escapeName = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Every deliberate mistake runs only the test that owns it; the baseline and the restored source run the whole file.
+const test = (owner) => run('npx', ['vitest', 'run', testFile, ...(owner ? ['-t', escapeName(owner)] : [])]);
 const restore = () => writeFileSync(join(temporary, sourceFile), original);
 const skipped = new Set([
   '.git', 'node_modules', 'dist', 'coverage', 'test-results', 'playwright-report',
@@ -173,7 +241,7 @@ try {
     if (mutantArtifactSha256 === evidence.baselineArtifactSha256) {
       throw new Error(`${name}: production artifact did not change`);
     }
-    const result = test();
+    const result = test(owner);
     const output = result.stdout + result.stderr;
     if (result.status === 0 || !output.includes(owner) || !/AssertionError|expected|Error:/.test(output)) {
       throw new Error(`${name}: named owner did not kill the mutant\n${output}`);

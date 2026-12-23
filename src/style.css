@@ -1080,7 +1080,38 @@ output {
   text-underline-offset: 0.18em;
 }
 .challenge-section .section-body {
+  padding: 1rem 1.1rem;
+}
+/* The lab draws every button full width and every inline code as a chip. Inside
+   the shared panel, buttons keep their own width (so "Restore starter" no longer
+   squeezes the editor heading), and code in the worked solution and in the game
+   record is plain text. */
+#challenge {
+  --student-display: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
+}
+#challenge button {
+  width: auto;
+}
+#challenge pre code {
   padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+#challenge .student-query code {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
+}
+@media (max-width: 760px) {
+  .challenge-section .section-body {
+    padding: 0.75rem;
+  }
 }
 /* ── Further reading, Related demos and the scripture footer ───────────
    The first two are written by scripts/reading-sync.mjs from src/reading.json

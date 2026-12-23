@@ -145,7 +145,12 @@ async function expectNotBlank(page: Page, label: string): Promise<void> {
  */
 export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  // The init script runs in every frame. The Challenge's Python frame is sandboxed
+  // and has no localStorage, so the script acts in the top frame only.
+  await page.addInitScript((t) => {
+    if (window.top !== window) return;
+    localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -580,6 +585,21 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     await expect(quizzes.nth(i).locator('.quiz-wrong')).toHaveCount(0);
   }
   await s('every quiz answered correctly — the correct feedback state');
+
+  // ── The Challenge: a finished batch, then a batch stopped by a broken rule.
+  // The panel is on the page from the start; these are the two states that only
+  // a run creates (results, ledger, the last game's record, the error alert).
+  await expect(page.locator('#student-code')).toHaveValue(/^def recover\(oracle\) -> bytes:/);
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-completed')).toHaveText('10');
+  await s('Challenge: a finished batch of the starter');
+
+  await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    oracle.evaluate(2)\n    return bytes([0])\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await s('Challenge: a batch stopped by a broken rule');
 
   // ── Focus-revealed skip link. It parks off-screen until focused, so the
   // visible rendering only exists in this state.
