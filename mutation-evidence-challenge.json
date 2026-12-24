@@ -1,145 +1,145 @@
 {
-  "recordedAt": "2026-12-24T00:29:06.103Z",
+  "recordedAt": "2026-12-24T09:26:17.618Z",
   "source": "src/challenge/reuse-recovery.ts",
   "expectedMutationCount": 22,
   "baselinePassed": true,
-  "baselineArtifactSha256": "d6d38ee57dbef367a7759df8014a4792268c99b2a7e37057ffb8e09293a01744",
+  "baselineArtifactSha256": "830db21c3316337c47526c14bf196acbca5b8302d22df09f4f21e89d4e771143",
   "sourceSha256": "8e57b8bed248a60e534017cbf8240cbea93c1ba9b00b7b238cbd011af93ce1cc",
   "mutations": [
     {
       "name": "query budget enlarged",
       "owner": "pins the result and call limits",
-      "mutantArtifactSha256": "790cedcb54c9a5d72fd8daf47a0fdad22919d774b0b954e49deab1febe85c9ee",
+      "mutantArtifactSha256": "0a73cf8a9344e21b7f1fbb7d1348b0b47089c34f495d42d1f1285cce415fdc46",
       "killed": true
     },
     {
       "name": "public budget enlarged",
       "owner": "pins the result and call limits",
-      "mutantArtifactSha256": "13c77c7226a11e05a3348055e7101869fc3fa6991a31a4fc0b0945d209b79ffe",
+      "mutantArtifactSha256": "2915e8a1e22a7d1d8fa49fcafe3e66c865103eb5ad58e0a00950546eea14f9d0",
       "killed": true
     },
     {
       "name": "result length enlarged",
       "owner": "pins the result and call limits",
-      "mutantArtifactSha256": "997dae1d3f7d15429941ebb5d5a3527d7ecc3fc01579727e0a17d545aa8656d6",
+      "mutantArtifactSha256": "2d130111d822edab4894845dc5831fe6c34cd8ca2304271c6100ce3be1e43c6a",
       "killed": true
     },
     {
       "name": "info discloses the hidden bit",
       "owner": "discloses only the public rules in info",
-      "mutantArtifactSha256": "a0432efcfd709ea03327457a8ac6785cd17dd479d4574cba19344efd01af8390",
+      "mutantArtifactSha256": "f07b297e66ac6477ec6da1047c15f83bdb7f80a90e70a8b5930fb27a2882018f",
       "killed": true
     },
     {
       "name": "label equality inference inverted",
       "owner": "accepts equality recovery for both hidden bits and rejects a no-query fixed control",
-      "mutantArtifactSha256": "c747750b107b775e753017ccdafd71347e85fe0e74aef924cca241a51bdf5b25",
+      "mutantArtifactSha256": "9e2455772b817464d72e534aec1f9583f8f66bb1a0cc7ea51660ec411782af27",
       "killed": true
     },
     {
       "name": "hidden bit fixed at 1",
       "owner": "draws a fresh hidden bit and fresh labels for every game",
-      "mutantArtifactSha256": "bab6b6dcc30fe53b0c8daba395d22ece649239e8f166b8c923ebdea8bd6004dd",
+      "mutantArtifactSha256": "ba4e76d0c4db93cae6ecb69590e88ad3ab8dd8d679c7691796be76e4dff6ce24",
       "killed": true
     },
     {
       "name": "one garbled gate shared by every game",
       "owner": "draws a fresh hidden bit and fresh labels for every game",
-      "mutantArtifactSha256": "03c3e5a8fcda377b01e293918bbbf304b5dd7f18d5b61fa0584bb73d0ac74da6",
+      "mutantArtifactSha256": "73049f9edf7ca72a99265cd6e6a593578da4eee46aaebf15d9ba58763277c5f9",
       "killed": true
     },
     {
       "name": "distinct-input inference removed from transcript completion",
       "owner": "checks every win condition fail closed",
-      "mutantArtifactSha256": "5472d6d5ecdb0ed05aaf38fc858ae7ada3ad74e2c02212000bd6d086b5448898",
+      "mutantArtifactSha256": "7400e988d67f29483320e78e58bcf723031c6fe231996dae49e8c7c0b9ce280d",
       "killed": true
     },
     {
       "name": "relationship predicate removed from win",
       "owner": "checks every win condition fail closed",
-      "mutantArtifactSha256": "1b6697bea29c738b37746561126aa5a113359e4e22f506f79637d06735d4b6ef",
+      "mutantArtifactSha256": "58bcd04b7540b584b6be51e3d55c0a00d4ef1b8b23830680bb9b5ea4cf86ca7e",
       "killed": true
     },
     {
       "name": "hidden-bit predicate removed from win",
       "owner": "checks every win condition fail closed",
-      "mutantArtifactSha256": "8babc551a2abd5b3506800048ca43ec03a98f014b55e9597206b1190a110b9d2",
+      "mutantArtifactSha256": "878d6802043aef816368b41722b21bd71efd2bee23ac0881511a33d9437b5fd7",
       "killed": true
     },
     {
       "name": "transcript predicate removed from win",
       "owner": "requires exactly two evaluations even when the bit is right",
-      "mutantArtifactSha256": "097f508f4e814c56a53492319d948ef38dcd0489487a22b2df71890e36764136",
+      "mutantArtifactSha256": "363c7d9e8b81b3dec53d3059b0a1275225b3ee7b7c73b541c595d232a7197c80",
       "killed": true
     },
     {
       "name": "explanations checked in the wrong order",
       "owner": "explains the first failed condition in plain words",
-      "mutantArtifactSha256": "a4ea6a4f8699cd6b3293e9dac566bfb4f4428122d629b5b8aa057dacee23f25c",
+      "mutantArtifactSha256": "685647b7a349c50b5789ad277c4958f7515d5d27127ccaecc048c2210dd7aa70",
       "killed": true
     },
     {
       "name": "win title shown after a loss",
       "owner": "shows the loss words for a wrong bit and for a missing evaluation",
-      "mutantArtifactSha256": "9cd3483596e848bf112710bf95ff6acdda78c2d378cd026a0e9cd2b121ab570d",
+      "mutantArtifactSha256": "ad3c60d91f1a27f60bba671ffeed00f76dc8b89fb6144fc4dbddb56bd8182bc5",
       "killed": true
     },
     {
       "name": "record counts the limit instead of the evaluations",
       "owner": "shows the loss words for a wrong bit and for a missing evaluation",
-      "mutantArtifactSha256": "e2625bd0095fac224cd25cd33cd69a84bb68cd2561d0c601a024472eff8d3695",
+      "mutantArtifactSha256": "d43e6b238d21e377233a0a0d7a272f56b97c3bbd50d1578a61d2eed0b200f043",
       "killed": true
     },
     {
       "name": "real garbling replaced by a plaintext shortcut",
       "owner": "keeps oracle answers on the real AES-GCM garbling path",
-      "mutantArtifactSha256": "085bdad16592e97b959e8fc8f3b7aee7a6d8b67efca53b229ceb6f3e7a863ddd",
+      "mutantArtifactSha256": "ed96736eb5ff970f5eccf1240888a4a14435687af671e13769f3c3d05e3b2a81",
       "killed": true
     },
     {
       "name": "authentication failure ignored",
       "owner": "reproduces the independent fixture gate through the lab evaluator",
-      "mutantArtifactSha256": "05c00e81708891d9cf5285e0549892aece163fc0f4303b669db7aa8507a3e76f",
+      "mutantArtifactSha256": "407dc2254f349db59be17db793d27f4eba4824148d0e31af1e2d89da06611019",
       "killed": true
     },
     {
       "name": "duplicate input accepted",
       "owner": "charges malformed and duplicate calls, requires distinct inputs and enforces both budgets",
-      "mutantArtifactSha256": "e1b307a36d5dc23ccef845a2e9a25f2e0d5dd9344138a18d0ed5dab7225d27c3",
+      "mutantArtifactSha256": "9038661b83f9d376c494a06188f064a4cce550265fae56f27073c5ea59b283b7",
       "killed": true
     },
     {
       "name": "invalid Bob bit accepted",
       "owner": "charges malformed and duplicate calls, requires distinct inputs and enforces both budgets",
-      "mutantArtifactSha256": "626bfd0e810ee19aa6a79d277468df954dd4b4024cbc50c78347ddbe29c2995f",
+      "mutantArtifactSha256": "87ca74dcd17c4fb91ef9047d30ffaaf867209892160e9e88deb6606077ad6d95",
       "killed": true
     },
     {
       "name": "boolean Bob bit accepted",
       "owner": "charges malformed and duplicate calls, requires distinct inputs and enforces both budgets",
-      "mutantArtifactSha256": "9f9a098f7c994cb1df9bf457281a17c1d44c7ccb914c58a4d58b3ced550f776b",
+      "mutantArtifactSha256": "e72236c5df6da790605ceb160f073b9256ad653a211d5d3c2efa00f83cf9f107",
       "killed": true
     },
     {
       "name": "wrong answer length accepted",
       "owner": "rejects malformed answers, info arguments and invalid entropy",
-      "mutantArtifactSha256": "c140c42edb763b89fc7e8cdf4d68ae357a4ccf7e9cfd0ee5606e4e40f4a1defc",
+      "mutantArtifactSha256": "bac00b420aa42bf262f9a8960f0a243ec0d3b09bc6fc2c2cd6d1fb07bcc8853b",
       "killed": true
     },
     {
       "name": "non-bytes answer accepted",
       "owner": "rejects malformed answers, info arguments and invalid entropy",
-      "mutantArtifactSha256": "f5d9b686efcedbf0cb40fda9cea931ac6e4a55a3b88b75efcc251476587c4ef2",
+      "mutantArtifactSha256": "572201f194829ea46816bfa0a5e51b5a1f86a7acea0449295bc07e76f5bb3865",
       "killed": true
     },
     {
       "name": "nonempty info argument accepted",
       "owner": "rejects malformed answers, info arguments and invalid entropy",
-      "mutantArtifactSha256": "2d0f4d42730c53437ad91d70cb7d138dfea1a6a6cf967a76d6daddf53eff7a3f",
+      "mutantArtifactSha256": "f5d1dcd13618cceecf32f44b8185321811f308ae4f80b50c7dd1072d934ade70",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "d6d38ee57dbef367a7759df8014a4792268c99b2a7e37057ffb8e09293a01744",
+  "restoredArtifactSha256": "830db21c3316337c47526c14bf196acbca5b8302d22df09f4f21e89d4e771143",
   "allKilled": true
 }
