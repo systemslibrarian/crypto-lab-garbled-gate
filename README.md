@@ -79,7 +79,7 @@ The Challenge panel at the end of the page runs a student's Python program in a 
 ```bash
 npm test                          # 43 unit tests (Vitest); one of them runs the kit's 24 Python tests when python3 is installed
 npm run build                     # reading check, type check and production build
-npm run test:e2e                  # 23 browser tests (Playwright, Chromium); test:challenge runs the Challenge and reading specs
+npm run test:e2e                  # 24 browser tests (Playwright, Chromium); test:challenge runs the Challenge and reading specs
 npm run test:python               # the kit's 24 tests alone
 npm run test:challenge-mutations  # 22 deliberate mistakes in the Challenge game, each caught by its own unit test
 ```
@@ -113,6 +113,14 @@ npm run test:challenge-mutations
 - [FROST Threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+### How the related labs connect to this one
+
+- [crypto-lab-ot-gate](https://systemslibrarian.github.io/crypto-lab-ot-gate/) — Chou-Orlandi Oblivious Transfer, the primitive that exchanges input labels here.
+- [crypto-lab-gg20-wallet](https://systemslibrarian.github.io/crypto-lab-gg20-wallet/) — threshold ECDSA, MPC applied to signing.
+- [crypto-lab-frost-threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/) — threshold Schnorr signing, another MPC protocol.
+- [crypto-lab-shamir-gate](https://systemslibrarian.github.io/crypto-lab-shamir-gate/) — secret sharing, the alternative MPC foundation compared in Exhibit 5.
+- [crypto-lab-psi-gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/) — private set intersection, a headline garbled-circuit application.
 
 ---
 

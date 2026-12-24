@@ -219,6 +219,10 @@ function render(): void {
   if (window.location.hash === '#challenge') {
     window.requestAnimationFrame(() => q('#challenge').scrollIntoView());
   }
+  // The exhibits above it have just been drawn, so the section has moved down.
+  if (window.location.hash === '#further-reading') {
+    window.requestAnimationFrame(() => q('#further-reading').scrollIntoView());
+  }
 }
 
 /** The exhibit strip: one jump link per exhibit, numbered in page order, with
@@ -1105,10 +1109,20 @@ function normalizeChallengeHash(): void {
   }
 }
 
+/** #lecture-reading was the Further reading section's address; shared links may still use it. */
+function normalizeReadingHash(): void {
+  if (window.location.hash === '#lecture-reading') {
+    history.replaceState(history.state, '', '#further-reading');
+  }
+}
+
 normalizeChallengeHash();
+normalizeReadingHash();
 window.addEventListener('hashchange', () => {
   normalizeChallengeHash();
+  normalizeReadingHash();
   if (window.location.hash === '#challenge') q('#challenge').scrollIntoView();
+  if (window.location.hash === '#further-reading') q('#further-reading').scrollIntoView();
 });
 render();
 

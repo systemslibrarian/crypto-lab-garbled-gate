@@ -26,3 +26,15 @@ test('Further reading is visible outside main with eight pinned sources and matc
     await expect(link).toHaveText(`doi:${href!.replace('https://doi.org/', '')}`);
   }
 });
+
+test('the old reading address still lands on Further reading, below the sticky top bar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#lecture-reading');
+  await expect(page).toHaveURL(/#further-reading$/);
+  await expect(page.locator('#further-reading')).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => {
+    const bar = document.querySelector('.cl-topbar')!.getBoundingClientRect().bottom;
+    const top = document.querySelector('#further-reading')!.getBoundingClientRect().top;
+    return top >= bar && top < window.innerHeight / 2;
+  })).toBe(true);
+});
