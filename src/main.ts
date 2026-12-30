@@ -457,7 +457,7 @@ function exhibit5(): string {
       <tbody>
         <tr><td>Best for</td><td>Boolean, 2-party</td><td>Arithmetic, multi-party</td><td>Outsourced compute</td></tr>
         <tr><td>Rounds</td><td>Constant (≈2)</td><td>O(circuit depth)</td><td>Constant</td></tr>
-        <tr><td>Communication</td><td>O(circuit size)</td><td>O(parties × depth)</td><td>O(1) messages, big ciphertexts</td></tr>
+        <tr><td>Communication</td><td>O(circuit size)</td><td>Grows with the multiplication gates and the parties</td><td>O(1) messages, big ciphertexts</td></tr>
         <tr><td>Compute cost</td><td>Moderate</td><td>Low per gate</td><td>Very high</td></tr>
         <tr><td>Maturity</td><td>Deployed</td><td>Deployed</td><td>Emerging</td></tr>
       </tbody>
